@@ -9,7 +9,8 @@ Repository containing concise, high-yield revision notes and code snippets for J
 | # | Lecture / Topic | Status | Notes Link |
 | :---: | :--- | :---: | :---: |
 | 01 | **Introduction to Java, Architecture & JVM** | ✅ Done | [01-intro-to-java.md](./notes/01-intro-to-java.md) |
-| 02 | Next Lecture | ⏳ Up Next | Coming Soon |
+| 02 | **First Java Program, Execution Pipeline & Editions (JSE/JEE/JME)** | ✅ Done | [02-first-program-editions-jvm.md](./notes/02-first-program-editions-jvm.md) |
+| 03 | Next Lecture | ⏳ Up Next | Coming Soon |
 
 ---
 
