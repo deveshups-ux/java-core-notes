@@ -10,7 +10,8 @@ Repository containing concise, high-yield revision notes and code snippets for J
 | :---: | :--- | :---: | :---: |
 | 01 | **Introduction to Java, Architecture & JVM** | ✅ Done | [01-intro-to-java.md](./notes/01-intro-to-java.md) |
 | 02 | **First Java Program, Execution Pipeline & Editions (JSE/JEE/JME)** | ✅ Done | [02-first-program-editions-jvm.md](./notes/02-first-program-editions-jvm.md) |
-| 03 | Next Lecture | ⏳ Up Next | Coming Soon |
+| 03 | **Variables, Identifiers, Data Types, Literals & Keywords** | ✅ Done | [03-variables-datatypes-keywords.md](./notes/03-variables-datatypes-keywords.md) |
+| 04 | Next Lecture | ⏳ Up Next | Coming Soon |
 
 ---
 
