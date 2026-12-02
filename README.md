@@ -12,7 +12,8 @@ Repository containing concise, high-yield revision notes and code snippets for J
 | 02 | **First Java Program, Execution Pipeline & Editions (JSE/JEE/JME)** | ✅ Done | [02-first-program-editions-jvm.md](./notes/02-first-program-editions-jvm.md) |
 | 03 | **Variables, Identifiers, Data Types, Literals & Keywords** | ✅ Done | [03-variables-datatypes-keywords.md](./notes/03-variables-datatypes-keywords.md) |
 | 04 | **Negative Numbers (2's Complement) & Floating-Point Memory (IEEE 754)** | ✅ Done | [04-number-representation-floating-point.md](./notes/04-number-representation-floating-point.md) |
-| 05 | Next Lecture | ⏳ Up Next | Coming Soon |
+| 05 | **Type Conversion, Type Casting & Type Promotion** | ✅ Done | [05-type-conversion-casting-promotion.md](./notes/05-type-conversion-casting-promotion.md) |
+| 06 | Next Lecture | ⏳ Up Next | Coming Soon |
 
 ---
 
