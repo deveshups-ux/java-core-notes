@@ -13,7 +13,8 @@ Repository containing concise, high-yield revision notes and code snippets for J
 | 03 | **Variables, Identifiers, Data Types, Literals & Keywords** | ✅ Done | [03-variables-datatypes-keywords.md](./notes/03-variables-datatypes-keywords.md) |
 | 04 | **Negative Numbers (2's Complement) & Floating-Point Memory (IEEE 754)** | ✅ Done | [04-number-representation-floating-point.md](./notes/04-number-representation-floating-point.md) |
 | 05 | **Type Conversion, Type Casting & Type Promotion** | ✅ Done | [05-type-conversion-casting-promotion.md](./notes/05-type-conversion-casting-promotion.md) |
-| 06 | Next Lecture | ⏳ Up Next | Coming Soon |
+| 06 | **Operators in Java (Arithmetic, Bitwise, Shifts, Logical & Precedence)** | ✅ Done | [06-operators-in-java.md](./notes/06-operators-in-java.md) |
+| 07 | Next Lecture | ⏳ Up Next | Coming Soon |
 
 ---
 
