@@ -14,7 +14,8 @@ Repository containing concise, high-yield revision notes and code snippets for J
 | 04 | **Negative Numbers (2's Complement) & Floating-Point Memory (IEEE 754)** | ✅ Done | [04-number-representation-floating-point.md](./notes/04-number-representation-floating-point.md) |
 | 05 | **Type Conversion, Type Casting & Type Promotion** | ✅ Done | [05-type-conversion-casting-promotion.md](./notes/05-type-conversion-casting-promotion.md) |
 | 06 | **Operators in Java (Arithmetic, Bitwise, Shifts, Logical & Precedence)** | ✅ Done | [06-operators-in-java.md](./notes/06-operators-in-java.md) |
-| 07 | Next Lecture | ⏳ Up Next | Coming Soon |
+| 07 | **Flow of Control, Conditionals (`if-else`) & `switch` Internals** | ✅ Done | [07-control-flow-conditionals-switch.md](./notes/07-control-flow-conditionals-switch.md) |
+| 08 | Next Lecture | ⏳ Up Next | Coming Soon |
 
 ---
 
