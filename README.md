@@ -15,7 +15,8 @@ Repository containing concise, high-yield revision notes and code snippets for J
 | 05 | **Type Conversion, Type Casting & Type Promotion** | ✅ Done | [05-type-conversion-casting-promotion.md](./notes/05-type-conversion-casting-promotion.md) |
 | 06 | **Operators in Java (Arithmetic, Bitwise, Shifts, Logical & Precedence)** | ✅ Done | [06-operators-in-java.md](./notes/06-operators-in-java.md) |
 | 07 | **Flow of Control, Conditionals (`if-else`) & `switch` Internals** | ✅ Done | [07-control-flow-conditionals-switch.md](./notes/07-control-flow-conditionals-switch.md) |
-| 08 | Next Lecture | ⏳ Up Next | Coming Soon |
+| 08 | **Loops (Iteration), Jump Statements, Labels & Code Blocks** | ✅ Done | [08-loops-jump-statements-labels.md](./notes/08-loops-jump-statements-labels.md) |
+| 09 | Next Lecture | ⏳ Up Next | Coming Soon |
 
 ---
 
