@@ -16,6 +16,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | 06 | **Operators in Java** | Arithmetic, short-circuit `&&`/`\|\|`, bitwise `& \| ^ ~`, `<< >> >>>` | [06-operators-in-java.md](./notes/06-operators-in-java.md) |
 | 07 | **Control Flow & `switch` Internals** | Conditionals, `tableswitch` vs `lookupswitch`, fall-through, Java 14+ `->` | [07-control-flow-conditionals-switch.md](./notes/07-control-flow-conditionals-switch.md) |
 | 08 | **Loops, Jump Statements & Scope** | `while` / `do-while` / `for`, labeled `break`/`continue`, block scope | [08-loops-jump-statements-labels.md](./notes/08-loops-jump-statements-labels.md) |
+| 09 | **Arrays, Memory Model & 2D / Jagged Arrays** | Stack vs Heap, `.length`, `Arrays.toString`, jagged arrays, String intro | [09-arrays-memory-multidimensional.md](./notes/09-arrays-memory-multidimensional.md) |
 
 ---
 
