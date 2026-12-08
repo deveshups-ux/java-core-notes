@@ -8,7 +8,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 
 | Range | Module | Format | Link |
 | :-: | :--- | :--- | :--- |
-| 01–10 | **Core Java Foundations Master Map** | Connected Mermaid graphs, traps matrix & 18 Interview Q&A | [01-10-core-java-foundations-map.md](./cheatsheets/01-10-core-java-foundations-map.md) |
+| 01–10 | **Core Java Foundations Master Notes** | Connected story-flow revision, traps, forward bridges & 20 Interview Q&A | [01-10-core-java-foundations-map.md](./cheatsheets/01-10-core-java-foundations-map.md) |
 
 ---
 
