@@ -10,27 +10,27 @@
 flowchart TD
     Root["Core Java Foundations (L01 - L10)"]
 
-    Root --> Arch["1. Architecture & Pipeline (L01-L02)"]
-    Root --> Data["2. Data, Bits & Memory (L03-L04)"]
-    Root --> Ops["3. Conversions & Operators (L05-L06)"]
-    Root --> Flow["4. Control Flow & Loops (L07-L08)"]
-    Root --> Arr["5. Arrays & Heap Layout (L09-L10)"]
+    Root --> Arch["1. Architecture and Pipeline (L01-L02)"]
+    Root --> Data["2. Data, Bits and Memory (L03-L04)"]
+    Root --> Ops["3. Conversions and Operators (L05-L06)"]
+    Root --> Flow["4. Control Flow and Loops (L07-L08)"]
+    Root --> Arr["5. Arrays and Heap Layout (L09-L10)"]
 
-    Arch --> Arch1["javac -> Bytecode (.class) -> JVM (JIT + GC)"]
-    Arch --> Arch2["JDK > JRE > JVM | JSE -> JEE / Spring Boot"]
+    Arch --> Arch1["javac to Bytecode (.class) to JVM (JIT and GC)"]
+    Arch --> Arch2["JDK wraps JRE wraps JVM - JSE to Spring Boot"]
 
     Data --> Data1["8 Primitives (Fixed Size) vs Reference Objects"]
-    Data --> Data2["Negatives: 2's Complement | Decimals: IEEE 754"]
+    Data --> Data2["Negatives: 2s Complement - Decimals: IEEE 754"]
 
     Ops --> Ops1["Widening (Auto) vs Narrowing (Manual Cast)"]
-    Ops --> Ops2["Expr Promotion: byte/short/char -> int"]
-    Ops --> Ops3["Short-Circuit (&& ||) | Bitwise (& | ^ ~) | Shifts (<< >> >>>)"]
+    Ops --> Ops2["Expression Promotion: byte, short, char to int"]
+    Ops --> Ops3["Short-Circuit, Bitwise AND-OR-XOR-NOT, Shifts"]
 
     Flow --> Flow1["if-else O(N) vs switch Jump Table O(1)"]
-    Flow --> Flow2["while / do-while / for + Labeled break/continue"]
+    Flow --> Flow2["while, do-while, for and Labeled break or continue"]
 
-    Arr --> Arr1["Stack Reference -> Heap Contiguous Block"]
-    Arr --> Arr2["O(1) Access: Base + i*size | 2D = Array of Arrays"]
+    Arr --> Arr1["Stack Reference to Heap Contiguous Block"]
+    Arr --> Arr2["O(1) Access: Base plus i times size - 2D Array of Arrays"]
 ```
 
 ---
@@ -45,7 +45,7 @@ flowchart LR
     Byte -->|"java Demo"| JRE["JRE (JVM + Core Libraries)"]
     JRE --> CL["ClassLoader"]
     CL --> Exec["Execution Engine (Interpreter + JIT + GC)"]
-    Exec --> CPU["Native Machine Code -> CPU Output"]
+    Exec --> CPU["Native Machine Code to CPU Output"]
 ```
 
 ### Quick Comparison Tables
@@ -74,13 +74,13 @@ flowchart LR
 ```mermaid
 flowchart TD
     Types["Java Data Types"]
-    Types --> Prim["Primitive Types (8) - Stack / Direct Value"]
+    Types --> Prim["Primitive Types (8) - Stack or Direct Value"]
     Types --> NonPrim["Non-Primitive (Reference) - Heap Objects"]
 
     Prim --> Int["Integers: byte(1B), short(2B), int(4B), long(8B)"]
     Prim --> Float["Decimals: float(4B), double(8B)"]
     Prim --> Char["Character: char(2B Unicode UTF-16)"]
-    Prim --> Bool["Boolean: boolean (true / false only)"]
+    Prim --> Bool["Boolean: boolean (true or false only)"]
 
     NonPrim --> RefEx["String, Arrays, Classes, Interfaces"]
 ```
@@ -148,13 +148,13 @@ flowchart TD
     Flow --> Sel["Selection (Decision)"]
     Flow --> Iter["Iteration (Loops)"]
 
-    Sel --> IfElse["if-else-if: O(N) Linear | Ranges & booleans"]
-    Sel --> Switch["switch: O(1) tableswitch / O(log N) lookupswitch"]
+    Sel --> IfElse["if-else-if: O(N) Linear for Ranges and booleans"]
+    Sel --> Switch["switch: O(1) tableswitch or O(log N) lookupswitch"]
 
-    Iter --> While["while: Entry-controlled (0+ runs)"]
-    Iter --> DoWhile["do-while: Exit-controlled (1+ runs, ends with ;)"]
-    Iter --> For["for (init; cond; update): Fixed iterations"]
-    Iter --> Jump["break (exit) | continue (skip) | outer: (labeled)"]
+    Iter --> While["while: Entry-controlled (0 or more runs)"]
+    Iter --> DoWhile["do-while: Exit-controlled (1 or more runs)"]
+    Iter --> For["for loop: Fixed iterations (init, cond, update)"]
+    Iter --> Jump["break (exit), continue (skip), outer (labeled)"]
 ```
 
 * **`switch` Allowed Types:** `byte`, `short`, `char`, `int`, **`String`**, **`enum`**. *(❌ `long`, `float`, `double`, `boolean` not allowed)*.
@@ -178,13 +178,13 @@ flowchart LR
     end
 
     subgraph Heap["Heap Memory (Actual Objects)"]
-        H1["int[3]: [10 | 20 | 30] (Contiguous Primitives)"]
-        H2["int[2][]: [ref0 | ref1] (Array of Refs)"]
-        R0["Row 0: [1, 2]"]
-        R1["Row 1: [3, 4, 5, 6] (Jagged!)"]
-        H3["String[2]: [ptr0 | ptr1] (Contiguous Refs)"]
-        Str0["'Ram' (Heap/Pool)"]
-        Str1["'Devesh' (Heap/Pool)"]
+        H1["int array: 10, 20, 30 (Contiguous Primitives)"]
+        H2["2D int array: ref0, ref1 (Array of Refs)"]
+        R0["Row 0: 1, 2"]
+        R1["Row 1: 3, 4, 5, 6 (Jagged)"]
+        H3["String array: ptr0, ptr1 (Contiguous Refs)"]
+        Str0["Ram (Heap or Pool)"]
+        Str1["Devesh (Heap or Pool)"]
     end
 
     S1 --> H1
