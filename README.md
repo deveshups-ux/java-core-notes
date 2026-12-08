@@ -4,6 +4,14 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 
 ---
 
+## Quick-Revision Maps
+
+| Range | Module | Format | Link |
+| :-: | :--- | :--- | :--- |
+| 01–10 | **Core Java Foundations Master Map** | Connected Mermaid graphs, traps matrix & 18 Interview Q&A | [01-10-core-java-foundations-map.md](./cheatsheets/01-10-core-java-foundations-map.md) |
+
+---
+
 ## Contents
 
 | # | Topic | Key Concepts | Notes |
