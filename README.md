@@ -26,6 +26,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | 08 | **Loops, Jump Statements & Scope** | `while` / `do-while` / `for`, labeled `break`/`continue`, block scope | [08-loops-jump-statements-labels.md](./notes/08-loops-jump-statements-labels.md) |
 | 09 | **Arrays, Memory Model & 2D / Jagged Arrays** | Stack vs Heap, `.length`, `Arrays.toString`, jagged arrays, String intro | [09-arrays-memory-multidimensional.md](./notes/09-arrays-memory-multidimensional.md) |
 | 10 | **Array Internals & Random Access $O(1)$** | Base address math, `boolean[]` size, 2D hops, `String[]` references, cache locality | [10-array-internals-random-access.md](./notes/10-array-internals-random-access.md) |
+| 11 | **Methods, Overloading, Chaining & Recursion** | 4 method types, compile-time polymorphism, call stack frames, recursion traps | [11-methods-overloading-chaining-recursion.md](./notes/11-methods-overloading-chaining-recursion.md) |
 
 ---
 
