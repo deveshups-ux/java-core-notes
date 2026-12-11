@@ -2,6 +2,22 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **3 Flow Types:** Sequential (top-to-bottom), Selection (`if`, `if-else`, `if-else-if`, `switch`), Iteration (Loops).
+* **`if-else-if` Ladder:** Mutually exclusive choices — pehli `true` condition milte hi neeche wale skip ho jaate hain ($O(N)$ linear check). `if (...)` sirf **`boolean`** leta hai!
+* **`switch` Allowed Types:** `byte`, `short`, `char`, `int`, **`String`**, **`enum`** (*`long`, `float`, `double`, `boolean` ❌ NOT allowed!*).
+* **`switch` Internals ($O(1)$ vs $O(\log N)$):** Compiler dense cases ke liye **`tableswitch`** ($O(1)$ Jump Table) aur sparse cases ke liye **`lookupswitch`** ($O(\log N)$ Binary Search) banata hai — isliye badi branches mein `switch` `if-else-if` se fast hota hai!
+* **Modern Java 14+ Switch:** `case "ADMIN" -> "Full";` (no `break` needed, zero fall-through!).
+* **Top 5 Traps:**
+  * `break` bhoolne par **Fall-Through** hota hai (neeche ke cases bina check kiye chalte hain).
+  * `switch (nullString)` `default` par nahi jaata — seedha **`NullPointerException`** deta hai!
+  * `if (flag = true)` (`boolean` par single `=`) silent bug hai — hamesha `if (flag)` likho!
+  * `if (age > 18); { ... }` semicolon `if` ko wahin khatam kar deta hai.
+  * Bina `{}` ke **Dangling `else`** hamesha sabse nazdeeki `if` se judta hai; `case` labels `final`/literal constant hone zaroori hain.
+
+---
+
 ## 1. Flow of Control Kya Hai?
 
 By default, Java program **top-to-bottom** (ek ke baad ek line) chalta hai. Isi execution order ko control karne ko **Flow of Control** kehte hain.

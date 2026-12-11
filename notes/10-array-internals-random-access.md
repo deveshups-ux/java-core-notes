@@ -2,6 +2,18 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **`new int[5]` in JVM:** Heap par `[Object Header | length=5 | 5x4B payload]` block allocate hokar `0` se initialize hota hai, aur Base Address Stack reference mein aata hai.
+* **Random Access $O(1)$ Formula:** $\text{Address}(\text{arr}[i]) = \text{Base\_Address} + (i \times \text{Element\_Size})$. Sirf 1 multiply + 1 add = **$O(1)$** (chahe 5 elements hon ya 5 Crore!).
+* **Why 0-Based Index?:** Taaki `arr[0]` seedha `Base + 0` par mile (bina har baar `i - 1` subtract kiye).
+* **`boolean[]` Special Case:** CPU byte-addressable hai, isliye `boolean[]` mein har element **1 full Byte (8 bits)** leta hai (1 bit ke liye `BitSet` use hota hai).
+* **Safety:** Java har index access par runtime bounds check (`0 <= i < length`) karta hai $\rightarrow$ `ArrayIndexOutOfBoundsException` (C/C++ ki tarah memory corruption nahi).
+* **2D & `String[]` Memory:** 2D array = **Array of References** ($O(1)$ in 2 hops). **`String[]`** mein actual Strings nahi, sirf unke fixed-size **References** contiguous rehte hain; actual Strings alag Heap/Pool mein hoti hain.
+* **Performance & Traps:** Contiguous `int[]` **CPU Cache Locality** ki wajah se `LinkedList` aur `Integer[]` se 10x–20x fast hota hai. `new int[-5]` compile ho jaata hai, par runtime par **`NegativeArraySizeException`** throw karta hai!
+
+---
+
 ## 1. `new int[5]` Likhne Par JVM Ke Andar Kya Hota Hai?
 
 Jab tum `int[] arr = new int[5];` chalate ho:

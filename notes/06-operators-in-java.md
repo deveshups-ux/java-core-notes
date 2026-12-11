@@ -2,6 +2,24 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **Arithmetic & Modulo:** `+`, `-`, `*`, `/` (`int/int` gives `int`), `%` (sign hamesha dividend ka: `-10 % 3 = -1`).
+* **Unary (`++` / `--`):** Pre (`++a`) = pehle badhao fir use; Post (`a++`) = pehle purani value do fir badhao.
+* **Relational:** `==`, `!=`, `<`, `>`, `<=`, `>=` $\rightarrow$ sirf `boolean` dete hain (**Java mein `===` nahi hota!**).
+* **Logical (`&&`, `||`, `!`) vs `&` / `|`:** `&&` aur `||` **short-circuit** karte hain (`user != null && user.ok()` safe hai), jabki single `&` / `|` booleans par dono sides chalata hai!
+* **Bitwise (`&`, `|`, `^`, `~`):**
+  * `&` (AND): `(n & 1) == 0` $\rightarrow$ Even check!
+  * `^` (XOR): `x ^ x = 0`, `x ^ 0 = x` (unique element & swap without 3rd var).
+  * `~` (NOT): `~x = -(x + 1)` (`~5 = -6`).
+* **Shift Operators:**
+  * `<<` (Left Shift): $a \times 2^n$ (right mein `0` bharo).
+  * `>>` (Signed Right Shift): $a / 2^n$ (left mein sign bit bharo, negative sign safe).
+  * `>>>` (Unsigned Right Shift): Left mein **hamesha `0`** bharo (`-8 >>> 1` = huge positive!).
+* **Precedence & String Trap:** `()` sabse upar, `=` sabse neeche; brackets lagana best hai. `10 + 20 + "Java" + 10 + 20` $\rightarrow$ **`"30Java1020"`**!
+
+---
+
 ## 1. Arithmetic & Unary (`++` / `--`) Operators
 
 | Operator | Kaam | Example (`a = 10, b = 3`) | Result |

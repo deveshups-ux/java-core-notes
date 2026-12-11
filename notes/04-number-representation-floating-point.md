@@ -5,6 +5,21 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **MSB vs LSB:** Leftmost bit (**MSB**) = Sign (`0` `+`, `1` `-`); Rightmost bit (**LSB**) = Even (`0`) / Odd (`1`).
+* **Negative Numbers (2's Complement):** Positive binary likho $\rightarrow$ saari bits flip karo (`1's`) $\rightarrow$ **`+ 1`** add karo (`-5`: `0000 0101` $\rightarrow$ `1111 1011`).
+  * **Fayda:** `+0` aur `-0` ki confusion khatam (sirf ek `0000 0000`), aur `-128` extra milta hai (`byte`: `-128` to `127`).
+* **Why `0.1 + 0.2 != 0.3`:** Binary mein `0.1` aur `0.2` infinite repeat hote hain (`0.000110011...`), to finite 32/64 bits mein rounding error aata hai (`0.30000000000000004`).
+* **IEEE 754 Memory Layout:** Number 3 dabbon mein store hota hai: **Sign (1 bit) + Exponent (Bias `127` for float / `1023` for double) + Mantissa (precision digits)**.
+* **Coding & Interview Golden Rules:**
+  * Payments / Money mein **`float`/`double` kabhi use mat karo** $\rightarrow$ **`BigDecimal`** ya **`long` (paise/cents)** use karo!
+  * Do doubles compare karne ke liye `==` nahi, **`Math.abs(a - b) < 1e-9`** lagao.
+  * `1 / 0` (`int`) = **`ArithmeticException`** (Crash), lekin `1.0 / 0.0` (`double`) = **`Infinity`** (`0.0 / 0.0` = `NaN`).
+  * Manual IEEE 754 bias math interviews mein nahi puchte — sirf precision loss ka reason yaad rakho!
+
+---
+
 ## 🎯 80/20 Filter: Coding & Interview Mein Sach Mein Kya Kaam Aayega?
 
 | Topic | Coding / Interview Importance | Kya Yaad Rakhna Hai? |

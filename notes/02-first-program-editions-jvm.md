@@ -2,6 +2,27 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **Full Pipeline:** `Demo.java` $\xrightarrow{\text{javac Demo.java}}$ `Demo.class` (Bytecode) $\xrightarrow{\text{java Demo}}$ **JRE** $\rightarrow$ **JVM** (Interpreter + JIT) $\rightarrow$ Machine Code $\rightarrow$ **CPU** $\rightarrow$ Output.
+* **IDE Magic:** VS Code / IntelliJ IDEA "Run" dabane par background mein yahi `javac` aur `java` chalate hain.
+* **3 Java Editions:**
+  * **JSE (Java SE):** Core Java foundation (OOP, Collections, Threads) — *abhi yahi padh rahe hain*.
+  * **JEE (Jakarta EE):** Enterprise Web / Microservices / Banking APIs (*Spring Boot* isi ecosystem par hai).
+  * **JME (Java ME):** Chhote IoT / embedded devices.
+* **Hello World Anatomy:** `class Demo { public static void main(String[] args) { System.out.println("Hello World!"); } }`
+  * **`public`:** JVM kahin se bhi call kar sake.
+  * **`static`:** Bina object banaye JVM seedha `main()` call kar sake.
+  * **`void`:** JVM ko kuch return nahi karta.
+  * **`String[] args`:** Command-line arguments lene ke liye.
+  * **`System.out.println()`:** `System` (class) $\rightarrow$ `out` (static `PrintStream` object) $\rightarrow$ `println()` (print + new line).
+* **Must-Know Rules & Traps:**
+  * Run karte time **`java Demo`** likho (`java Demo.class` ❌ error deta hai!).
+  * `public class` ka naam aur `.java` file ka naam **100% same** hona zaroori hai.
+  * `main` mein `static` bhoolne par code **compile ho jayega**, par run karne par `Main method not found` error aayega!
+
+---
+
 ## 1. Complete Execution Flow (Code Se Output Tak Ka Safar)
 
 Lecture 01 mein humne overview dekha tha; aaj exact flow dekhte hain jab tum `Demo.java` chalate ho:

@@ -2,6 +2,27 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **3 Loops:**
+  * **`while` (Entry-Controlled, 0+ runs):** Pehle condition check, fir body (unknown iterations).
+  * **`do-while` (Exit-Controlled, 1+ runs):** Pehle body, fir condition (`;`) — menus/retry ke liye.
+  * **`for (init; cond; update)` (0+ runs):** Fixed iterations. **Order:** `init` (1 baar) $\rightarrow$ `cond` $\rightarrow$ `body` $\rightarrow$ `update` $\rightarrow$ `cond`...
+* **Loop Variations:** Multiple vars (`for (int i=0, j=10; i<j; i++, j--)`), infinite (`for (;;)` / `while (true)`).
+* **Nested Loops (Patterns):** Outer loop = **Rows**, Inner loop = **Columns**.
+* **Jump Statements & Labels:**
+  * **`break`:** Sirf innermost loop/switch todta hai.
+  * **`continue`:** Sirf current iteration skip karta hai.
+  * **Labels (`outer:`):** Java mein `goto` nahi chalta, par **`break outer;`** / **`continue outer;`** se poora nested loop control kar sakte hain.
+* **Block Scope (`{ }`):** Curly braces ke andar bana variable bahar access nahi ho sakta.
+* **Top 4 Traps:**
+  * `while` mein `continue` ke baad `i++` likhne se **Infinite Loop**! (`for` mein `continue` seedha `i++` par jaata hai).
+  * `for (byte b = 0; b <= 127; b++)` **Infinite Loop** hai (`127++` overflow hoke `-128` ban jaata hai!).
+  * `for (int i = 0; i < 5; i++);` extra `;` se loop khali chal ke khatam ho jaata hai.
+  * Same method mein loop variable redeclare/shadow nahi kar sakte (`int i=0;` ke andar `for (int i=0...)` ❌ error!).
+
+---
+
 ## 1. Loops Kyun Chahiye? (Iteration Statements)
 
 Same kaam ko 100 baar likhne ki jagah (**DRY: Don't Repeat Yourself**), jab tak koi condition `true` hai tab tak code ko repeat karne ke liye **Loops** use hote hain.

@@ -2,6 +2,22 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **Java Kya Hai:** High-level, Class-based, Strongly-Typed, OOP language (1995, James Gosling @ Sun Microsystems; purana naam **Oak**).
+* **WORA:** *"Write Once, Run Anywhere"* — code ek baar compile karo, kisi bhi OS par chalao.
+* **Pure OOP?:** **Nahi (100% nahi)** — kyunki `int`, `char`, `boolean` jaise 8 primitives objects nahi hain.
+* **Execution Flow:** `App.java` $\xrightarrow{\text{javac}}$ `App.class` (**Bytecode**) $\xrightarrow{\text{java}}$ **JVM** $\rightarrow$ Machine Code.
+* **Compiled + Interpreted:** `javac` compile karke Bytecode banata hai; JVM ke andar **Interpreter** (line-by-line) + **JIT Compiler** (frequently used **Hotspots** ko fast native code mein cache karta hai) dono hote hain.
+* **Platform Rule:** **Bytecode** = Platform Independent, par **JVM / JRE / JDK** = Platform Dependent (har OS ke liye alag).
+* **JDK > JRE > JVM:**
+  * **JVM:** Bytecode execute + Memory/GC manage karta hai.
+  * **JRE:** JVM + Standard Class Libraries (sirf app **run** karne ke liye).
+  * **JDK:** JRE + `javac` compiler, debugger (code **likhne & compile** karne ke liye).
+* **Java vs C/C++:** Java mein Automatic **Garbage Collection** hai aur explicit pointers nahi hain (safer for enterprise/banking).
+
+---
+
 ## 1. Java Kya Hai? (What is Java?)
 * **Definition:** Java ek **High-Level, Class-based, Object-Oriented, Strongly-Typed** programming language hai.
 * **History:**

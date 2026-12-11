@@ -2,6 +2,23 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **Array Kya Hai:** Fixed-size, homogeneous (same type) **Object** (Heap mein contiguous store hota hai).
+* **Stack vs Heap (`int[] arr = new int[5];`):** `arr` reference **Stack** par rehta hai; actual array object + default values (`0`, `0.0`, `false`, `null`) **Heap** mein bante hain.
+* **Declaration & Bounds:** `int[] a = new int[5];` ya `int[] c = {10, 20, 30};`. Index `0` se `arr.length - 1` tak; galat index par **`ArrayIndexOutOfBoundsException`**.
+* **Iteration:** Index `for` loop (modify/index ke liye), enhanced `for (int x : arr)` (read-only), `Arrays.toString(arr)` (quick print).
+* **2D & Jagged Arrays:** Java mein 2D array = **"Array of Arrays"** (outer array mein row references pade hote hain). Har row alag length ki ho sakti hai (**Jagged Array:** `int[][] j = new int[3][];`).
+* **Strings Teaser:** `String` primitive nahi, **Immutable Object** hai (`java.lang.String`).
+* **Top 5 Traps:**
+  * `System.out.println(arr)` prints **`[I@hashcode`** — fix: `Arrays.toString(arr)` (2D: `Arrays.deepToString(m)`).
+  * **`arr.length`** (property, no `()`) vs **`str.length()`** (method) vs **`list.size()`** (method).
+  * `int[] b = a;` copy nahi banata — dono same Heap array ko point karte hain (`Arrays.copyOf(a, a.length)` use karo).
+  * `for (int x : arr) { x = 10; }` se original array change **nahi** hota!
+  * Jagged array mein row allocate kiye bina `j[0][0]` access karne par `NullPointerException` aata hai.
+
+---
+
 ## 1. Arrays Kya Hain? (Memory Model: Stack vs Heap)
 
 **Array** = Same data type (`homogeneous`) ki values ka **fixed-size** container, jo memory mein **contiguous (lagatar)** store hota hai.

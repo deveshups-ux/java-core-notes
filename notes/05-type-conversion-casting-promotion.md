@@ -2,6 +2,25 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **Implicit (Widening — Auto):** Chhota $\rightarrow$ Bada compatible type (no range loss):  
+  `byte` $\rightarrow$ `short` $\rightarrow$ `int` $\rightarrow$ `long` $\rightarrow$ `float` $\rightarrow$ `double` *(and `char` $\rightarrow$ `int`)*.
+* **Explicit (Narrowing — Manual `(type)`):** Bada $\rightarrow$ Chhota (`double d = 9.99; int x = (int) d;` $\rightarrow$ **`9`**).
+* **Truncating Conversion:** `(int) 9.99` round-off nahi hota, decimal ke baad ka hissa **seedha kat** jaata hai (`9`)! Narrowing overflow wrap hota hai (`(byte) 130` = `-126`).
+* **Boolean Rule:** `boolean` kisi bhi numeric type mein cast **nahi** ho sakta (`(int) true` ❌).
+* **Type Promotion (Expressions Mein):**
+  1. `byte`, `short`, `char` operands arithmetic mein automatic **`int`** ban jaate hain (`byte c = a + b;` ❌ error!).
+  2. Agar `long`, `float`, `double` ho to sabse bada type jeet-ta hai.
+* **Top 5 Traps:**
+  * `b = b + 1;` ❌ fails on `byte`, lekin **`b += 1;` ✅ compiles** (compound operators implicit cast kar dete hain!).
+  * `long` (8B) $\rightarrow$ `float` (4B) auto hota hai kyunki `float` ki **value range** badi hai.
+  * `short` $\leftrightarrow$ `char` auto convert **nahi** hote (ek signed hai, ek unsigned).
+  * `double d = 5 / 2;` gives **`2.0`** (`2.5` ke liye `5.0 / 2` likho).
+  * `byte c = 10 + 20;` ✅ chal jaata hai (compile-time constant literals), `a + b` ❌ fail hota hai.
+
+---
+
 ## 1. Type Conversion Kya Hai?
 
 Ek data type ki value ko doosre **compatible** data type mein badalna **Type Conversion** kehlata hai. Java mein ye 2 tarah se hota hai:

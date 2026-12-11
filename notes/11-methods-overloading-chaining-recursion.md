@@ -2,6 +2,22 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **Method:** Class ke andar likha function (`public static int add(int a, int b)`). **Parameters** = definition vars; **Arguments** = pass ki hui values. 4 types (Input/Return combinations).
+* **Method Overloading (Compile-Time Polymorphism):** Same method naam, par **parameters alag** (count, data type, ya order). *Sirf return type badalne se overloading ❌ nahi hoti!* `main()` overload ho sakta hai, par JVM `main(String[] args)` hi chalati hai.
+* **Chaining & Call Stack (LIFO):** Har call ke liye Stack par apna **Stack Frame** banta hai; method `return` karte hi caller wahin se resume hota hai.
+* **Recursion (2 Must-Have Parts):** **Base Case (Brake)** + **Recursive Case (Smaller `n - 1`)**.
+  * Print **before** call (`print; fun(n-1);`) $\rightarrow$ Descending (`3 2 1`).
+  * Print **after** call (`fun(n-1); print;`) $\rightarrow$ Ascending (`1 2 3` — return hote time!).
+* **Top 4 Traps:**
+  * Har recursive call ko **apna alag `n`** milta hai (overwrite nahi hota); `return` sirf 1 step upar caller par jaata hai.
+  * **`fun(n--)`** likhne se purana `n` pass hota rehta hai $\rightarrow$ **`StackOverflowError`**! Hamesha `n - 1` likho.
+  * `show(int, double)` aur `show(double, int)` par `show(5, 5)` **Ambiguity Compile Error** deta hai.
+  * `main()` (`static`) se bina `static` wala helper method direct call karne par compile error aata hai.
+
+---
+
 ## 1. Functions / Methods Kya Hain?
 
 Java mein jab koi function kisi `class` ke andar likha jaata hai (aur Java mein har code class ke andar hi hota hai!), to use **Method** kehte hain.

@@ -2,6 +2,24 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **Variable:** RAM mein named dabba (`int age;` = Declaration; `int age = 21;` = Declaration + Initialization).
+* **Identifiers & Conventions:** Letters, digits, `_`, `$` allowed; digit se start ❌; keywords (`class`, `int`) ❌. Style: `camelCase` (vars/methods), `PascalCase` (classes), `UPPER_SNAKE_CASE` (constants).
+* **Keywords vs Literals:** Keywords = reserved compiler words (`int`, `final`); Literals = fixed constant values (`10`, `3.14f`, `'A'`, `true`, `1_00_000`, `0b1010`, `0xFF`).
+* **8 Primitives (Sabhi OS Par Fixed Size):**
+  * **Integers (Range $-2^{n-1}$ to $2^{n-1}-1$):** `byte` (1B: `-128` to `127`), `short` (2B), **`int` (4B — Default)**, `long` (8B — **`L` lagao**, e.g. `10000000000L`).
+  * **Decimals (IEEE 754):** `float` (4B — **`f` compulsory**, `3.14f`), **`double` (8B — Default)**.
+  * **Char & Boolean:** `char` (2B **Unicode UTF-16**, `0` to `65,535`, single quotes `'A'`), `boolean` (sirf `true`/`false` — `0`/`1` ❌).
+* **Non-Primitive (Reference):** `String`, Arrays, Classes, Interfaces (Heap address store karte hain).
+* **Top Traps:**
+  * `float f = 3.14;` ❌ error (`3.14` default `double` hai $\rightarrow$ `3.14f`).
+  * `long x = 10000000000;` ❌ error (literal default `int` hai $\rightarrow$ `L` lagao).
+  * Local variables ko default `0` nahi milta (use se pehle initialize karo).
+  * `byte b = 127; b++;` crash nahi hota — wrap hoke **`-128`** ban jaata hai (Overflow)!
+
+---
+
 ## 1. Variables, Declaration & Definition
 
 * **Variable kya hai?** RAM (memory) ke andar ek **named container**, jisme hum data store karte hain taaki baad mein use ya update kar sakein.

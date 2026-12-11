@@ -2,6 +2,22 @@
 
 ---
 
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **Procedural vs OOP:** Procedural (C) mein data aur functions alag hone se security/scaling problem hoti thi; OOP mein **Data (State)** + **Functions (Behaviour)** ek **Object** ke andar band rehte hain.
+* **Class vs Object:**
+  * **Class:** Blueprint / **User-Defined Data Type** (actual object memory nahi leta). Naming: `PascalCase`.
+  * **Object:** Real runtime instance (Heap mein space leta hai). Physical (`Car`) + Non-Physical (`Order`, `BankAccount`).
+* **`Car c1 = new Car();` (3 Steps):** `Car c1` (Stack ref at Compile-Time) $\rightarrow$ `new` (Heap allocation at Run-Time with default `0`/`null`/`false`) $\rightarrow$ `Car()` (Constructor init + address assigned to `c1`).
+* **Compile-Time vs Run-Time:** `javac` syntax/types check karta hai; actual objects `java` run hone par **`new`** se Heap mein bante hain.
+* **`Main` Class & File Rule:** `Main` entry point hai (`main()`). Ek `.java` file mein multiple classes ho sakti hain, par **`public class` max 1** (exact same file name).
+* **Top 4 Traps:**
+  * `Car c1;` se object nahi banta (`new Car()` zaroori, warna **`NullPointerException`**!).
+  * `Car c2 = c1;` copy nahi banata — dono **same Heap object** ko control karte hain!
+  * Instance vars ko Heap par default values milti hain; local vars ko nahi miltin.
+
+---
+
 ## 1. Traditional (Procedural) vs Object-Oriented Programming (OOP)
 
 ### Traditional / Procedural Approach (e.g., C) Mein Problem Kya Thi?
