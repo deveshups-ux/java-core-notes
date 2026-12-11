@@ -1,5 +1,9 @@
 # 05. Type Conversion, Type Casting & Type Promotion
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Is class mein bataya gaya hai ki ek data type doosre mein kaise badalta hai — **Implicit (Widening)**, **Explicit (Narrowing/Truncation)**, aur expressions mein **Type Promotion** (`byte`/`short`/`char` $\rightarrow$ `int`).  
+> **Tumhe kya karna hai:** Ye lecture daily coding aur MCQs ke liye **super important** hai! Khas kar `double d = 5 / 2` (`2.0`) aur `b = b + 1` vs `b += 1` wala rule zaroor code mein run karke dekhna.
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)

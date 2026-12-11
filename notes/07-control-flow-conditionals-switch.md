@@ -1,5 +1,9 @@
 # 07. Flow of Control, Conditionals (`if-else`) & `switch` Internals
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Yahan code ka rasta modna sikhaya gaya hai — **`if`, `if-else`, Nested `if`, `if-else-if` ladder**, aur **`switch` statement** (plus **Java `tableswitch` vs `lookupswitch`** performance internals).  
+> **Tumhe kya karna hai:** Conditionals ke andar hamesha `{ }` braces lagane ki aadat daalo, `switch` mein `break` bhoolne (Fall-through) se bacho, aur modern Java `->` arrow switch syntax practice karo.
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)

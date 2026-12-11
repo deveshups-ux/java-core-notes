@@ -1,5 +1,9 @@
 # 01. Introduction to Java, Architecture & JVM
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Is lecture mein sir ne Java ka base banaya hai — Java kab aur kyun bani (**WORA**), **Bytecode** kya hota hai, aur **JDK, JRE, JVM** ke andar code kaise chalta hai.  
+> **Tumhe kya karna hai:** Koi syntax ratna nahi hai, bas ye picture dimaag mein bithao ki *Bytecode* universal hai par *JVM* har OS ke liye alag hoti hai — yehi interviews ka #1 basic question hai!
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)

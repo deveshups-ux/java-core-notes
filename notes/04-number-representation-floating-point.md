@@ -1,7 +1,8 @@
 # 04. Negative Numbers (2's Complement) & Floating-Point Memory (IEEE 754)
 
-> 🧠 **Tension Mat Lo (Reality Check):**  
-> Is lecture mein sir computer architecture ke kaafi deep level mein gaye hain. Isiliye sabse pehle yeh samajh lo ki **coding aur interviews mein actually kya kaam aayega** aur kya sirf *"background theory"* hai!
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Is lecture mein sir computer memory ke kaafi deep level mein gaye hain — **MSB/LSB, 2's Complement** (negative integers), aur **IEEE 754** (`float`/`double` memory layout + Bias).  
+> **Tumhe kya karna hai:** Haath se binary Bias calculation ratne par dimaag mat khapao! Bas **2's complement** ka logic samjho aur ye golden rule yaad rakho ki **`0.1 + 0.2 != 0.3`**, isliye payments/money mein kabhi `double` use nahi karna!
 
 ---
 

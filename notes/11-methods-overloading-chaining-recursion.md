@@ -1,5 +1,9 @@
 # 11. Methods (Functions), Overloading, Chaining & Recursion Deep-Dive
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Yahan code ko modular banana sikhaya gaya hai — **Functions/Methods ke 4 types**, **Method Overloading** (Compile-time Polymorphism), **Call Stack (Function Chaining)**, aur **Recursion** (Base case + recursive step).  
+> **Tumhe kya karna hai:** Recursion ko bina dar ke **Stack Frames** bana kar copy par dry-run karo (`print` before vs after call samjho) aur overloading mein sirf return-type change wale trap ko yaad rakho!
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)

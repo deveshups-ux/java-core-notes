@@ -1,5 +1,9 @@
 # 06. Operators in Java (Arithmetic, Bitwise, Shifts, Logical & Precedence)
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Is 2+ ghante ke lecture mein Java ke saare operators — **Arithmetic, Unary (`++`/`--`), Relational, Logical (`&&`/`||`), Bitwise (`& | ^ ~`), Shift (`<< >> >>>`), Ternary**, aur **Precedence** cover hue hain.  
+> **Tumhe kya karna hai:** Precedence table ratne ke bajaye `()` brackets lagao, **Short-Circuit (`&&`)** ko null-safety ke liye samjho, aur **XOR (`^`) + Shift (`<<`, `>>`, `>>>`)** ki tricks DSA ke liye dimaag mein rakho!
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)

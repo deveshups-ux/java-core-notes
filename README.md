@@ -33,11 +33,12 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 
 ## Note Structure
 
-Each module follows a consistent four-part layout:
-1. **1-Page Short Notes** — ultra-crisp 60-second revision at the top of every file.
-2. **Core Concepts & Internals** — diagrams, memory/execution models, and minimal code snippets.
-3. **Common Pitfalls & Traps** — compiler vs. runtime surprises, overflow edge cases, and JS/C++ transition gotchas.
-4. **Interview Q&A** — concise, interview-ready explanations for high-frequency Core Java questions.
+Each module follows a consistent layout:
+1. **Overview & Action Plan** — 3–4 line summary at the top explaining what is covered and what to focus on.
+2. **1-Page Short Notes** — ultra-crisp 60-second revision right below the overview.
+3. **Core Concepts & Internals** — diagrams, memory/execution models, and minimal code snippets.
+4. **Common Pitfalls & Traps** — compiler vs. runtime surprises, overflow edge cases, and JS/C++ transition gotchas.
+5. **Interview Q&A** — concise, interview-ready explanations for high-frequency Core Java questions.
 
 ---
 

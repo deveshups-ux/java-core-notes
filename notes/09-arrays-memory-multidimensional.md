@@ -1,5 +1,9 @@
 # 09. Arrays, Stack vs Heap Memory, 2D / Jagged Arrays & Strings Intro
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Yahan se **Data Structures** ki shuruat hoti hai — **1D Arrays, Stack vs Heap allocation, `.length`**, **2D Arrays (Array of Arrays), Jagged Arrays**, aur **Strings** ka chhota intro diya gaya hai.  
+> **Tumhe kya karna hai:** VS Code mein 1D aur 2D array loops se fill aur print (`Arrays.toString`) karke dekho, aur `int[] b = a;` reference copy wale trap ko hamesha yaad rakho!
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)

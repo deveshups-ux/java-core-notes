@@ -1,5 +1,9 @@
 # 08. Loops (Iteration), Jump Statements, Labels & Code Blocks
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Is lecture mein ek kaam ko repeat karne wale saare tools — **`while`, `do-while`, `for` loops**, **Nested Loops (Pattern printing)**, **Jump statements (`break`, `continue`, Labels)**, aur **Code Block scope** padhaye gaye hain.  
+> **Tumhe kya karna hai:** 3–4 star/number patterns khud code karke dry-run karo, aur `while` loop mein `continue` ke saath infinite loop trap se bachna seekho!
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)

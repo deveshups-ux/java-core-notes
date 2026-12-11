@@ -1,5 +1,9 @@
 # 03. Variables, Identifiers, Data Types, Literals & Keywords
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Is class mein Java ke **Variables, Identifiers, Keywords, Literals** aur saare **8 Primitive Data Types** (`byte` se `boolean` tak) unki memory size aur range ke saath padhaye gaye hain.  
+> **Tumhe kya karna hai:** Har data type ki exact byte range ratne ki zaroorat nahi — bas **`int` vs `long` (`L`), `double` vs `float` (`f`), Unicode `char` (2B), aur `boolean`** ke rules code mein try karke pakke kar lo!
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)

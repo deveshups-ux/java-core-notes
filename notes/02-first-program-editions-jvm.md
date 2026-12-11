@@ -1,5 +1,9 @@
 # 02. First Java Program, Execution Pipeline & Java Editions (JSE vs JEE vs JME)
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Yahan tumne apna pehla **Hello World (`Demo.java`)** likha aur dekha ki `javac` se `.class` banne ke baad **JRE/JVM/CPU** tak output kaise aata hai, saath hi **JSE, JEE, JME** editions ka difference.  
+> **Tumhe kya karna hai:** `public static void main(String[] args)` ke har word ka matlab samjho aur terminal mein `javac Demo.java` + `java Demo` (bina `.class` lagaye!) run karne ki aadat daalo.
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)

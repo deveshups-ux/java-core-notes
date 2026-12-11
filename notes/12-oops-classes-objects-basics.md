@@ -1,5 +1,9 @@
 # 12. Introduction to OOPs: Classes, Objects & Runtime Memory
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Yahan se asli **OOPs (Object-Oriented Programming)** start hota hai — Traditional programming mein kya kami thi, **Class (Blueprint)** vs **Object (Real Instance)**, **`new`** keyword se Heap allocation, aur **`Main` class** ka role.  
+> **Tumhe kya karna hai:** Apne mind mein ek `Car` ya `BankAccount` class bana kar uske 2 alag objects (`c1`, `c2`) create karke run karo — aage ke saare topics (Constructors, `this`, Inheritance, Spring Boot Beans) isi par tikenge!
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)

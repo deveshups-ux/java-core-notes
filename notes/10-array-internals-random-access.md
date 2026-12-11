@@ -1,5 +1,9 @@
 # 10. Array Internals, Random Access $O(1)$ & Memory Layout
 
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Is class mein arrays ke neeche ki asli engineering samjhayi gayi hai — **`new int[5]` JVM mein kaise banta hai, $O(1)$ Random Access formula**, `boolean[]` size, **2D hops**, **`String[]` references**, aur **CPU Cache Locality**.  
+> **Tumhe kya karna hai:** `Base + (i * size)` formula aur ye concept pakka kar lo ki `int[]` mein values saath rehti hain par `String[]` mein sirf pointers saath rehte hain — interview mein ye bahut puchte hain!
+
 ---
 
 ## ⚡ 1-Page Short Notes (Quick Revision)
