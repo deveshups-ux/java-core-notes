@@ -1,0 +1,169 @@
+# 14. Object Size in Memory, Pass-by-Value & Shallow vs Deep Copy
+
+> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
+> Is lecture mein Object ke andar ki 3 memory internals samjhayi gayi hain — **JVM mein ek Object kitni RAM leta hai** (Header + Fields + Padding), **Java Pass-by-Value hai ya Pass-by-Reference**, aur **Shallow Copy vs Deep Copy**.  
+> **Tumhe kya karna hai:** *"Is Java Pass-by-Value?"* aur *"Shallow vs Deep Copy"* **100% interview favourites** hain! Stack-vs-Heap mein `0x4A10` address copy hone wala diagram pakka kar lo — kabhi confusion nahi hoga.
+
+---
+
+## ⚡ 1-Page Short Notes (Quick Revision)
+
+* **Actual Object Size (64-bit JVM with Compressed OOPs):**  
+  `Total Size = Object Header (~12B) + Fields (Primitives + 4B References) + Padding (round up to multiple of 8)`
+  * Empty `class Demo {}` bhi Heap mein **16 bytes** (12B Header + 4B Padding) leta hai (`0B` nahi!).
+* **Is Java Pass-by-Value or Pass-by-Reference?:** **Java is 100% ALWAYS Pass-by-Value!**
+  * **Primitive (`int x`):** Value ki copy jaati hai $\rightarrow$ method ke andar change bahar nahi dikhta.
+  * **Object (`Student s`):** Heap address (`0x4A10`) ki **value ki copy** jaati hai!
+    * `s.name = "Amit";` (Mutate field) $\rightarrow$ **Bahar dikhega** (dono same `0x4A10` ko point karte hain).
+    * `s = new Student();` (Reassign variable) $\rightarrow$ **Bahar nahi dikhega** (sirf local copy naye object par gayi!).
+* **Shallow Copy vs Deep Copy:**
+  * **Reference Copy (`s2 = s1`):** Koi naya object nahi (1 TV, 2 remotes).
+  * **Shallow Copy:** Outer object naya banta hai, par andar ke **nested objects/arrays ka sirf reference copy** hota hai (shared!).
+  * **Deep Copy:** Outer + saare andar ke **nested objects/arrays ki bhi bilkul nayi copies** Heap par banti hain (100% independent!).
+* **Top Traps:** `swap(s1, s2)` method Java mein kaam **nahi** karta; `Object.clone()` by default **Shallow Copy** banata hai!
+
+---
+
+## 1. Actual Size of an Object in JVM Memory
+
+Ek object RAM mein sirf apne variables ka total nahi hota. 64-bit HotSpot JVM (with Compressed OOPs enabled by default) mein har Heap Object ke **3 hisse** hote hain:
+
+```text
+┌─────────────────────────┬──────────────────────┬───────────────────────┐
+│ Object Header (~12 B)   │ Instance Fields      │ Padding (Alignment)   │
+│ - Mark Word (8 B)       │ - Primitives (exact) │ - Round up total size │
+│ - Klass Pointer (4 B)   │ - Object Refs (4 B)  │   to multiple of 8 B  │
+└─────────────────────────┴──────────────────────┴───────────────────────┘
+```
+
+1. **Object Header (~12 Bytes):**
+   * **Mark Word (8B):** Hashcode, GC generation age, synchronization locks.
+   * **Klass Pointer (4B):** Metadata pointer (ye object kis class ka hai).
+2. **Instance Fields:** Har primitive apni size (`int`=4B, `long`=8B, `boolean`=1B) leta hai, aur koi nested object reference (jaise `String name`) sirf **4 Bytes (reference)** leta hai *(actual `String` Heap mein alag rehti hai)*.
+3. **Padding:** CPU efficiency ke liye har object ka final size **8 ke multiple** (`8, 16, 24, 32...`) mein round-up hota hai!
+
+### Quick Examples:
+* `class Empty {}` $\rightarrow$ `12B (Header) + 0B (Fields) + 4B (Padding)` = **16 Bytes**!
+* `class Student { int age; boolean active; }` $\rightarrow$ `12B + 4B + 1B = 17B` $\xrightarrow{\text{8-byte align}}$ **24 Bytes**!
+
+---
+
+## 2. Call by Value vs Call by Reference (Java Ka Sach!)
+
+| Approach | Matlab | Java Support? |
+| :--- | :--- | :---: |
+| **Call by Value** | Argument ki **copy** method mein jaati hai (original variable ka address nahi). | **YES (Always!)** |
+| **Call by Reference** | Original variable ka khud ka memory slot share hota hai (reassign karne par bahar wala variable bhi badal jaaye, jaise C++ `&`). | **NO (Never!)** |
+
+### Java Objects Pass Karne Par Kya Hota Hai? (Proof!)
+
+```text
+  main() Stack                      HEAP
+  s1 = [ 0x4A10 ] ───────────────▶  Student { name = "Ram" -> "Amit" }
+         ▲
+         │ (Address 0x4A10 ki COPY pass hui!)
+  change(Student s):
+  s  = [ 0x4A10 ]  ──(1) s.name = "Amit"  ──▶ Same 0x4A10 modify hua!
+                   ──(2) s = new Student() ──▶ Local 's' ab 0x99F0 par gaya; 's1' abhi bhi 0x4A10 par hai!
+```
+
+```java
+static void update(Student s) {
+    s.name = "Amit";           // ✅ Original object ka field badal jayega
+    s = new Student("Rohit");  // ❌ Sirf local 's' badla; bahar wala s1 abhi bhi "Amit" hai!
+}
+```
+* **Proof:** Agar Java Call-by-Reference hota, to `s = new Student("Rohit")` likhne par `main()` ka `s1` bhi `"Rohit"` ho jaata (aur `swap(a, b)` kaam kar jaata) — par aisa **nahi** hota! Kyunki `s` ko sirf `0x4A10` **value ki copy** mili thi!
+
+---
+
+## 3. Shallow Copy vs Deep Copy
+
+Maan lo `Student` ke paas ek primitive `int id` aur ek nested object `Address addr` (e.g., `city = "Ayodhya"`) hai:
+
+| Copy Type | Kaise Banti Hai? | Outer Object Naya? | Nested `Address addr` Naya? | Risk |
+| :--- | :--- | :---: | :---: | :--- |
+| **Reference Copy** | `Student s2 = s1;` | ❌ Nahi | ❌ Nahi (Same object) | Ek mein kuch bhi badlo, dono badlenge |
+| **Shallow Copy** | Fields seedha copy (`s2.addr = s1.addr`) | ✅ Haan | ❌ **Nahi (Shared reference!)** | `s2.addr.city = "Delhi"` karoge to **`s1.addr.city` bhi `"Delhi"` ho jayega!** |
+| **Deep Copy** | Nested object bhi `new Address(...)` se copy | ✅ Haan | ✅ **Haan (Alag Heap object!)** | Dono 100% independent — zero side-effects |
+
+### Clean Code Example (Copy Constructor):
+```java
+class Address {
+    String city;
+    Address(String city) { this.city = city; }
+}
+
+class Student {
+    String name;
+    Address addr;
+
+    // Shallow Copy Constructor
+    Student(Student other, boolean shallow) {
+        this.name = other.name;
+        this.addr = other.addr; // ❌ Same Address reference shared!
+    }
+
+    // Deep Copy Constructor
+    Student(Student other) {
+        this.name = other.name;
+        this.addr = new Address(other.addr.city); // ✅ Bilkul naya Address object!
+    }
+}
+```
+
+---
+
+## 4. Developer Kahan Confuse Hote Hain? (Common Mistakes & Traps)
+
+### ⚠️ Trap 1: "`s.name` badal gaya, matlab Java Objects ke liye Call-by-Reference hai!"
+* **Confusion:** 80% log yehi bolkar interview mein galat answer dete hain!
+* **Reality / Solution:** Object mutating (`s.name = "Amit"`) possible hai kyunki address (`0x4A10`) ki copy wahi Heap ghar kholti hai — lekin parameter ko **reassign (`s = new Student()`)** karne par bahar wala reference nahi badalta! Isliye Java **strictly Pass-by-Value** hai (value = memory address).
+
+### ⚠️ Trap 2: `swap(Student a, Student b)` Method Kaam Kyun Nahi Karta?
+* **Mistake:**
+  ```java
+  static void swap(Student a, Student b) {
+      Student temp = a; a = b; b = temp; // Sirf local Stack copies swap huin!
+  }
+  ```
+* **Result:** `main()` ke `s1` aur `s2` bilkul swap **nahi** honge!
+
+### ⚠️ Trap 3: `Object.clone()` (ya JS `{...obj}`) Ko Deep Copy Samajh Lena!
+* **Confusion:** Log sochte hain `s1.clone()` poora deep copy banata hai.
+* **Reality / Solution:** Java ka default `super.clone()` sirf **Shallow Copy** karta hai! Agar andar koi `Array` ya `Address` object hai, to dono clones usi ek array/address ko point karte rahenge. Deep copy ke liye `clone()` ko manually override karna padta hai ya **Deep Copy Constructor** likhna hota hai.
+
+### ⚠️ Trap 4: Empty Class Ka Size `0 Bytes` Hota Hai?
+* **Reality:** Nahi! **16 Bytes** (12B Object Header + 4B 8-byte alignment padding).
+
+---
+
+## 5. Most Important Interview Questions (Interviewer Puche To Aise Bolna Hai)
+
+### Q1. Is Java Pass-by-Value or Pass-by-Reference?
+* **Interviewer ko aise answer dena hai:**  
+  > *"Java is **strictly Pass-by-Value**—always. For primitives, a copy of the actual value is passed. For objects, a **copy of the reference (memory address)** is passed by value. That's why modifying an object's internal fields (`s.name = ...`) affects the original object, but reassigning the parameter (`s = new Student()`) does **not** change the caller's original reference."*
+
+---
+
+### Q2. Why doesn't a `swap(a, b)` method work in Java even for Objects?
+* **Interviewer ko aise answer dena hai:**  
+  > *"Because Java passes copies of the object references into `a` and `b`. Swapping `a` and `b` inside the method only swaps those local stack copies; the caller's original reference variables still point to the exact same Heap objects."*
+
+---
+
+### Q3. What is the difference between Shallow Copy and Deep Copy?
+* **Interviewer ko aise answer dena hai:**  
+  > *"A **Shallow Copy** creates a new outer object and copies primitive fields, but copies only the **references** of nested mutable objects—so changes to a nested object affect both copies. A **Deep Copy** recursively creates independent copies of all nested objects as well, so the original and copy share no mutable state."*
+
+---
+
+### Q4. How much memory does an empty object `new Object()` or `class Empty {}` take in JVM?
+* **Interviewer ko aise answer dena hai:**  
+  > *"Even an empty object takes **16 bytes** on a 64-bit HotSpot JVM (with Compressed OOPs): **12 bytes for the Object Header** (8-byte Mark Word + 4-byte Klass Pointer) plus **4 bytes of padding** to align the object size to an 8-byte boundary."*
+
+---
+
+### Q5. Does `Object.clone()` perform a Shallow Copy or Deep Copy by default?
+* **Interviewer ko aise answer dena hai:**  
+  > *"By default, `Object.clone()` performs a **field-by-field Shallow Copy**—primitives are copied, while nested object references are shared. To achieve a Deep Copy, we must either override `clone()` to clone nested objects manually or use a **Copy Constructor**."*

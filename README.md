@@ -29,6 +29,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | 11 | **Methods, Overloading, Chaining & Recursion** | 4 method types, compile-time polymorphism, call stack frames, recursion traps | [11-methods-overloading-chaining-recursion.md](./notes/11-methods-overloading-chaining-recursion.md) |
 | 12 | **OOPs Intro: Classes, Objects & Runtime Memory** | Procedural vs OOP, blueprint vs instance, `new` Heap allocation, `Main` class | [12-oops-classes-objects-basics.md](./notes/12-oops-classes-objects-basics.md) |
 | 13 | **Constructors, `this` & Chaining** | Default vs parameterized, constructor overloading, `this(...)` chaining rules | [13-constructors-this-chaining.md](./notes/13-constructors-this-chaining.md) |
+| 14 | **Object Size, Pass-by-Value & Copy** | Header + padding, strictly pass-by-value proof, shallow vs deep copy | [14-object-size-call-by-value-copy.md](./notes/14-object-size-call-by-value-copy.md) |
 
 ---
 
