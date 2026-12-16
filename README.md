@@ -31,6 +31,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | 13 | **Constructors, `this` & Chaining** | Default vs parameterized, constructor overloading, `this(...)` chaining rules | [13-constructors-this-chaining.md](./notes/13-constructors-this-chaining.md) |
 | 14 | **Object Size, Pass-by-Value & Copy** | Header + padding, strictly pass-by-value proof, shallow vs deep copy | [14-object-size-call-by-value-copy.md](./notes/14-object-size-call-by-value-copy.md) |
 | 15 | **`static` & `final`, Static Blocks & `args`** | Class-level memory, `static` rules, `final` 3 uses, `String[] args` | [15-static-final-blocks-args.md](./notes/15-static-final-blocks-args.md) |
+| 16 | **Encapsulation, Modifiers, Packages & Inheritance** | Data hiding, 4 access modifiers, Diamond problem, `super(...)` | [16-encapsulation-modifiers-packages-inheritance.md](./notes/16-encapsulation-modifiers-packages-inheritance.md) |
 
 ---
 
