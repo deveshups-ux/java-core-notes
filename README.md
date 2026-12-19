@@ -4,6 +4,14 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 
 ---
 
+## Daily 3-Minute Sprint (`daily-revision/`)
+
+| Range | Sheet | Purpose | Link |
+| :-: | :--- | :--- | :--- |
+| 01–10 | **Daily 3-Minute Visual Sprint** | Ultra-short visual boxes, triggers & traps for daily quick recall | [01-10-daily-sprint.md](./daily-revision/01-10-daily-sprint.md) |
+
+---
+
 ## Deep Revision & Interview Guides (`revision-guides/`)
 
 | Range | Guide | Focus | Link |
