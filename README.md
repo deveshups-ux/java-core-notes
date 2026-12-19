@@ -4,6 +4,15 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 
 ---
 
+## Deep Revision & Interview Guides (`revision-guides/`)
+
+| Range | Guide | Focus | Link |
+| :-: | :--- | :--- | :--- |
+| 01–05 | **Engine, Memory & Type Rules Guide** | 4 Mindset Lenses, WH breakdown, Interview Radar & Cross-Questions | [01-05-engine-memory-types-interview-guide.md](./revision-guides/01-05-engine-memory-types-interview-guide.md) |
+| 06–10 | **Operators, Flow & Array Internals Guide** | `tableswitch`, `>>>`, Cache Locality, 4 Lenses & Knockout Q&A | [06-10-operators-flow-arrays-interview-guide.md](./revision-guides/06-10-operators-flow-arrays-interview-guide.md) |
+
+---
+
 ## Quick-Revision Maps
 
 | Range | Module | Format | Link |
