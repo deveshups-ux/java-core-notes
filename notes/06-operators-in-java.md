@@ -17,8 +17,8 @@
   * `^` (XOR): `x ^ x = 0`, `x ^ 0 = x` (unique element & swap without 3rd var).
   * `~` (NOT): `~x = -(x + 1)` (`~5 = -6`).
 * **Shift Operators:**
-  * `<<` (Left Shift): $a \times 2^n$ (right mein `0` bharo).
-  * `>>` (Signed Right Shift): $a / 2^n$ (left mein sign bit bharo, negative sign safe).
+  * `<<` (Left Shift): $a \times 2^n$ (right mein `0` bharo — isliye **`<<<` exist nahi karta!**).
+  * `>>` (Signed Right Shift): $a / 2^n$ (left mein sign bit bharo; **`(-128) >> 8` = `-1` hamesha!**).
   * `>>>` (Unsigned Right Shift): Left mein **hamesha `0`** bharo (`-8 >>> 1` = huge positive!).
 * **Precedence & String Trap:** `()` sabse upar, `=` sabse neeche; brackets lagana best hai. `10 + 20 + "Java" + 10 + 20` $\rightarrow$ **`"30Java1020"`**!
 
@@ -83,6 +83,16 @@ Example: `a = 5` (`0101`), `b = 3` (`0011`):
 | **`^`** | Bitwise XOR | **Different** bits to `1`, same to `0` | `0101 ^ 0011` = `0110` | `6` |
 | **`~`** | Bitwise NOT | Har bit flip (`0`$\leftrightarrow$`1`) | `~5` $\rightarrow$ **`-(x + 1)`** | **`-6`** |
 
+### Bitwise Truth Table (Class Example: `byte a = 2 (00000010), b = 3 (00000011)`):
+| A | B | `A & B` | `A \| B` | `A ^ B` | `~A` | `~B` |
+| :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| 0 | 1 | 0 | 1 | 1 | 1 | 0 |
+| 1 | 0 | 0 | 1 | 1 | 0 | 1 |
+| 1 | 1 | 1 | 1 | 0 | 0 | 0 |
+
+*(Bitwise compound operators bhi available hain: **`&=`, `|=`, `^=`, `>>=`, `<<=`, `>>>=`**).*
+
 ### 🔥 DSA Magic Properties of XOR (`^`):
 * `x ^ x = 0` (Same number XOR karne par `0` ban jaata hai)
 * `x ^ 0 = x` (`0` ke saath XOR karne par number wahi rehta hai)
@@ -98,11 +108,24 @@ Example: `a = 5` (`0101`), `b = 3` (`0011`):
 | **`>>`** | **Signed Right Shift** | Bits ko right khiskao, left mein **Sign bit (MSB)** bharo (`0` for `+`, `1` for `-`) | **`a / 2ⁿ`** | `20 >> 2` = `20 / 4` = **`5`**<br>`-8 >> 1` = **`-4`** |
 | **`>>>`** | **Unsigned Right Shift** *(Java Special)* | Bits ko right khiskao, left mein **hamesha `0`** bharo (sign bit ki parwah nahi!) | Positive numbers ke liye `a / 2ⁿ` | `-8 >>> 1` = **`2147483644`** (huge positive!) |
 
+### 🔥 Class PDF Shift Gems (Interview GOLD!):
+1. **`1 << (bits - 1)` = Minimum Negative Value:**
+   * `byte`: `(byte)(1 << 7)` = `1000 0000` = **`-128`** *(note: `(1 << 7) - 1 = 127`)*.
+   * `int`: `1 << 31` = **`Integer.MIN_VALUE`** (`-2147483648`) *(Board typo note: `Integer.MAX_VALUE` is `(1 << 31) - 1`!)*.
+   * `byte` par 8-bit se zyada shift: `(byte)(1 << 8)` = **`0`**, `(byte)(1 << 9)` = **`0`** (saari bits bahar nikal jaati hain!).
+2. **Negative Right Shift Chain (`-128 >> n`):**
+   ```text
+   -128 (10000000) >> 1 = -64 (11000000) >> 1 = -32 >> 1 = -16 >> 1 = -8 >> 1 = -4 >> 1 = -2 >> 1 = -1 (11111111)
+   (-128) >> 8, >> 9, >> 10 ... hamesha -1 hi rehta hai! (Kyunki left mein '1' hi bharta rehta hai)
+   ```
+3. **Java Mein `<<<` (Unsigned Left Shift) Kyun Nahi Hota?**  
+   Kyunki left shift (`<<`) pehle se hi right side mein **hamesha `0`** bharta hai (right side par koi sign bit nahi hoti!) — isliye `<<<` banana bekaar hota!
+
 ---
 
 ## 6. Assignment & Ternary Operators
 
-* **Assignment:** `=`, `+=`, `-=`, `*=`, `/=`, `%=`  
+* **Assignment & Chaining:** `=`, `+=`, `-=`, `*=`, `/=`, `%=`, aur chained **`int a = b = c = 10;`** (Right-to-Left!).  
   *(Yaad hai Lecture 05? Compound operators `+=` automatically implicit type cast kar dete hain!)*
 * **Ternary Operator (`? :`):** 1-line `if-else`:
   ```java
@@ -116,14 +139,15 @@ Example: `a = 5` (`0101`), `b = 3` (`0011`):
 
 Agar ek line mein bahut saare operators aa jayein:
 1. **`()`** (Parentheses — Sabse upar!)
-2. **Unary:** `++`, `--`, `~`, `!`
-3. **Multiplicative:** `*`, `/`, `%`
-4. **Additive:** `+`, `-`
-5. **Shift:** `<<`, `>>`, `>>>`
-6. **Relational:** `<`, `>`, `<=`, `>=`, `==`, `!=`
-7. **Bitwise:** `&` $\rightarrow$ `^` $\rightarrow$ `|`
-8. **Logical:** `&&` $\rightarrow$ `||`
-9. **Ternary & Assignment:** `?:` $\rightarrow$ `=`, `+=` (Sabse last, **Right-to-Left** associativity)
+2. **Postfix Unary:** `a++`, `a--`
+3. **Prefix Unary:** `++a`, `--a`, `~`, `!`, `(type)` cast
+4. **Multiplicative:** `*`, `/`, `%`
+5. **Additive:** `+`, `-`
+6. **Shift:** `<<`, `>>`, `>>>`
+7. **Relational:** `<`, `>`, `<=`, `>=`, **`instanceof`** $\rightarrow$ `==`, `!=`
+8. **Bitwise:** `&` $\rightarrow$ `^` $\rightarrow$ `|`
+9. **Logical:** `&&` $\rightarrow$ `||`
+10. **Ternary, Lambda & Assignment:** `?:` $\rightarrow$ `->` $\rightarrow$ `=`, `op=` (`+=`, `&=`, etc. — **Right-to-Left**)
 
 > 💡 **Pro Coding Tip:** Precedence table ratne se behtar hai **hamesha brackets `()` lagao** — code clean dikhta hai aur bugs bhi nahi aate!
 
