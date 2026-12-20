@@ -41,28 +41,34 @@ Har baar `c1.brand = ...; c1.speed = ...;` alag-alag lines mein likhne ke bajaye
 
 ---
 
-## 3. Types of Constructors & Overloading
+## 3. Types of Constructors & Overloading (Exact Class PDF Example!)
 
 ```java
 class Student {
     String name;
     int age;
+    int rollNo;
+    String college;
 
     // 1. User-defined No-Arg Constructor
     Student() {
-        name = "Unknown";
-        age = 18;
+        name = "Aditya";
+        age = 28;
+        rollNo = 101;
+        college = "IIT G";
     }
 
-    // 2. Parameterized Constructor (Overloaded!)
-    Student(String n, int a) {
-        name = n;
-        age = a;
+    // 2. Parameterized Constructor (Overloaded! Note: String c, board typo 'int c' nahi)
+    Student(String name, int age, int rollNo, String college) {
+        this.name = name;
+        this.age = age;
+        this.rollNo = rollNo;
+        this.college = college;
     }
 }
 ```
-* **Compiler Default Constructor:** Agar tum class mein **koi bhi constructor nahi** likhte, to `javac` chupchap ek no-arg constructor `Student() { super(); }` add kar deta hai.
-* **Constructor Overloading:** Ek hi class mein alag-alag parameter lists wale multiple constructors (`Student()`, `Student(String)`, `Student(String, int)`).
+* **Constructor is Mandatory:** Har Java class ke paas kam se kam ek constructor hona zaroori hai — agar tum koi bhi nahi likhte, to `javac` chupchap **Default No-Arg Constructor** (`Student() { super(); }`) add kar deta hai!
+* **Constructor Overloading:** Ek hi class mein alag-alag parameter lists wale multiple constructors (`new Student()` aur `new Student("Aditya", 28, 101, "IIT G")` dono chal sakte hain!).
 
 ---
 
@@ -112,8 +118,11 @@ class Car {
 }
 ```
 * **Strict Rule:** `this(...)` hamesha constructor ke andar **pehli statement** honi chahiye (warna compile error: `call to this must be first statement in constructor`).
-* **Can we call Constructor manually (`c1.Car();`)?**  
-  **Nahi!** Constructor normal method nahi hai — aap `c1.Car();` likh kar dobara run nahi kar sakte. Constructor sirf object creation (`new Car()`) ke waqt (ya chaining mein `this(...)` / `super(...)` se) hi call hota hai.
+* **Can we call Constructor manually (`s1.Student(...)`)?**  
+  **Nahi!** Constructor normal method nahi hai — aap `s1.Student(...)` likh kar dobara run nahi kar sakte. Constructor sirf object creation (`new Student()`) ke waqt (ya chaining mein `this(...)` / `super(...)` se) hi call hota hai.
+
+> 🔥 **Bonus Runtime Note (Heap Full — Class PDF Page 4):**  
+> Agar loop mein lagatar `new Student()` banate raho aur Heap memory bhar jaye (enough space na bache), to runtime par JVM **`java.lang.OutOfMemoryError: Java heap space`** throw karti hai! *(Technically ye ek `Error` hai, checked `Exception` nahi).*
 
 ---
 
