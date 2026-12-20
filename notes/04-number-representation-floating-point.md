@@ -9,10 +9,10 @@
 ## ⚡ 1-Page Short Notes (Quick Revision)
 
 * **MSB vs LSB:** Leftmost bit (**MSB**) = Sign (`0` `+`, `1` `-`); Rightmost bit (**LSB**) = Even (`0`) / Odd (`1`).
-* **Negative Numbers (2's Complement):** Positive binary likho $\rightarrow$ saari bits flip karo (`1's`) $\rightarrow$ **`+ 1`** add karo (`-5`: `0000 0101` $\rightarrow$ `1111 1011`).
-  * **Fayda:** `+0` aur `-0` ki confusion khatam (sirf ek `0000 0000`), aur `-128` extra milta hai (`byte`: `-128` to `127`).
-* **Why `0.1 + 0.2 != 0.3`:** Binary mein `0.1` aur `0.2` infinite repeat hote hain (`0.000110011...`), to finite 32/64 bits mein rounding error aata hai (`0.30000000000000004`).
-* **IEEE 754 Memory Layout:** Number 3 dabbon mein store hota hai: **Sign (1 bit) + Exponent (Bias `127` for float / `1023` for double) + Mantissa (precision digits)**.
+* **Negative Numbers (2's Complement):** Positive binary likho $\rightarrow$ saari bits flip karo (`1's`) $\rightarrow$ **`+ 1`** add karo (`byte b = -42`: `0010 1010` $\rightarrow$ `1101 0101` + `1` = **`1101 0110`**).
+  * **Case of `0`:** `-0` ka 2's complement `1111 1111 + 1` carry drop hokar wapas **`0000 0000`** (`0`) hi banta hai! (`-0 = 0`, aur `-128` extra milta hai).
+* **Exact vs Non-Exact Floating Point:** `float f = 8.125f` exact store hota hai (`1.000001 × 2³`, `exp = 3 + 127 = 130`), par **`float f = 0.7f`** infinite binary (`0.1011001100...`) hone ki wajah se `0.69999998807907104421875` ban jaata hai (just like `0.1 + 0.2 = 0.30000000000000004`)!
+* **IEEE 754 Memory Layout & Bias Formula:** **Sign (1 bit) + Exponent + Mantissa**. Bias Formula = **`2^(exp_bits - 1) - 1`** $\rightarrow$ `float` (8b exp) = **`127`**, `double` (11b exp) = **`1023`**.
 * **Coding & Interview Golden Rules:**
   * Payments / Money mein **`float`/`double` kabhi use mat karo** $\rightarrow$ **`BigDecimal`** ya **`long` (paise/cents)** use karo!
   * Do doubles compare karne ke liye `==` nahi, **`Math.abs(a - b) < 1e-9`** lagao.
@@ -58,11 +58,19 @@ Negative number nikalne ka simple 2-step formula:
 1. Positive binary likho, fir saari bits **invert (flip)** kar do (`0` $\rightarrow$ `1`, `1` $\rightarrow$ `0`). *(Isse 1's complement kehte hain)*
 2. Usme **`+ 1`** add kar do.
 
-**Example (`-5` in 8-bit `byte`):**
+**Class Example (`byte b = -42;` — 8-bit 2's Complement):**
 ```text
-+5 in binary      : 0000 0101
-1's Complement    : 1111 1010  (saari bits ulta kar di)
-Add +1            : 1111 1011  ──▶ Yahi memory mein -5 hai!
++42 in binary     : 0010 1010   (32 + 8 + 2 = 42)
+1's Complement    : 1101 0101   (saari bits flip ki)
+Add +1            : 1101 0110   ──▶ Yahi memory mein -42 hai! (MSB = 1 => -ve)
+```
+*(Read back: `1101 0110` ka 2's complement lo $\rightarrow$ `0010 1001 + 1 = 0010 1010` = `42` with `-` sign $\rightarrow$ `-42`!)*
+
+**Proof: `-0 = 0` (Case of 0's):**
+```text
++0                : 0000 0000
+1's Complement    : 1111 1111
+Add +1            : (1) 0000 0000  ──▶ Leftmost extra carry 9th bit drop -> 0000 0000 (0!)
 ```
 **2's Complement ke 2 bade fayde:**
 1. Sirf **ek hi Zero** bachta hai (`0000 0000`) — koi `-0` nahi.
@@ -106,12 +114,22 @@ $$\text{Number} = (-1)^{\text{Sign}} \times (1.\text{Mantissa}) \times 2^{\text{
 2. **Exponent:** Number kitna bada ya chhota hai (scale / power of 2).
 3. **Mantissa (Fraction):** Point ke baad ke exact digits (precision). `double` mein 52 bits hote hain, isliye wo `float` (23 bits) se zyada accurate hota hai.
 
-### Bias Kya Hota Hai? (Jo Sir Ne Last Mein Bataya)
-* Power of 2 **negative** bhi ho sakti hai (jaise $0.25 = 2^{-2}$).
-* Exponent box mein negative sign aur 2's complement ka jhanjhat hatane ke liye IEEE 754 ne ek jugad lagaya: **actual exponent mein ek fixed positive number (Bias) add kar do!**
-  * **`float` ka Bias = `127`** $\rightarrow$ `Stored Exponent = Actual Exponent + 127`
-  * **`double` ka Bias = `1023`** $\rightarrow$ `Stored Exponent = Actual Exponent + 1023`
-* Bas isliye `0` se `255` ke beech positive numbers store hoke negative aur positive dono powers cover ho jaati hain!
+### Exact vs Non-Exact Conversion (Class PDF Examples):
+1. **Exact (`float f = 8.125f;`):**
+   * `8.125` in binary = `1000.001` = **`1.000001 × 2³`** *(exact — 23-bit mantissa mein poora fit ho gaya!)*.
+   * Stored Exponent = `3 + 127 = 130` (`10000010`).
+   * Decode: `(-1)⁰ × (1 + 2⁻⁶) × 2^(130-127)` = `(1 + 1/64) × 8` = **`8.125`** (100% Exact!).
+2. **Non-Exact (`float f = 0.7f;`):**
+   * `0.7` in binary = `0.101100110011...` (**infinite repeating loop!**) = **`1.01100110... × 2⁻¹`**.
+   * Stored Exponent = `-1 + 127 = 126` (`01111110`).
+   * 23-bit Mantissa limit ke baad bits cut/round hoti hain $\rightarrow$ Decode karne par **`0.69999998807907104421875` ≠ `0.7`**!
+
+### Bias Formula (Exact Formula From Class Notes):
+$$\text{Bias} = 2^{\text{exp\_bits} - 1} - 1$$
+* Power of 2 **negative** bhi ho sakti hai (jaise $2^{-1}$ for `0.7`). Exponent box mein negative sign ka jhanjhat hatane ke liye IEEE 754 **Bias** add karta hai:
+  * **`float` (8-bit exp):** $2^{8-1} - 1 = 2^7 - 1 =$ **`127`** $\rightarrow$ `Stored = Actual + 127`
+  * **`double` (11-bit exp):** $2^{11-1} - 1 = 2^{10} - 1 =$ **`1023`** $\rightarrow$ `Stored = Actual + 1023`
+* **Exact Decimal Fix:** **`BigDecimal`** (`0.7 -> 0.7` exact — *String constructor `new BigDecimal("0.7")` use karo!*).
 
 ---
 
