@@ -108,35 +108,47 @@ java Demo         # Run: Output aayega -> Hello World!
 
 ---
 
-## 5. Developer Kahan Confuse Hote Hain? (Common Mistakes & Traps)
+## 5. Developer Kahan Confuse Hote Hain? (Gatekeeper vs Runtime Traps)
 
-### ⚠️ Trap 1: Run karte waqt `.class` ya `.java` lagana
-* **Mistake:** `javac Demo.java` karne ke baad log run karte time `java Demo.class` ya `java Demo.java` likh dete hain.
-* **Confusion/Error:** `Error: Could not find or load main class Demo.class` aata hai!
-* **Solution:**
-  * Compile karte time **filename + extension** do: `javac Demo.java`
-  * Run karte time **sirf class ka naam** do (bina extension): `java Demo`
-  *(Note: Java 11+ mein single-file direct run `java Demo.java` allowed hai testing ke liye, par standard flow `javac` + `java ClassName` hi hai).*
+* **Gatekeeper (`javac` Compiler):** Compile time par file name, class rules aur syntax check karta hai.
+* **Runtime Trap (`java` / JVM):** Code compile hone ke baad execution ke time entry point ya command galat hone par crash aata hai.
 
-### ⚠️ Trap 2: File Name aur Class Name Mismatch
-* **Confusion:** Agar file ka naam `First.java` rakha aur andar `public class Demo` likha, to kya chalega?
-* **Reality / Solution:**
-  * Agar class **`public`** hai, to file ka naam **100% same** (`Demo.java`) hona chahiye, warna compiler error dega!
-  * Agar class `public` **nahi** hai (sirf `class Demo`), to file ka naam kuch bhi (`First.java`) ho sakta hai — par compile karne par `.class` file **`Demo.class`** hi banegi, to run `java Demo` se hi hoga (file name `First` se nahi!).
-  * **Best Practice:** Hamesha `public class` ka naam aur `.java` file ka naam exact same rakho (`PascalCase` mein, e.g., `Demo.java`).
+### ⚠️ Trap 1: Run Karte Waqt `java Demo.class` Likhna (Runtime Trap)
+* **Kya hota hai:** `javac Demo.java` chalane ke baad developer `Demo.class` file dekh kar run karne ke liye `java Demo.class` type kar deta hai.
+* **Nateeja:** JVM `Demo` naam ke package ke andar `class` naam ki class dhundhne lagti hai aur Runtime Error phenkti hai: `Error: Could not find or load main class Demo.class`.
+```bash
+javac Demo.java   # ✅ Compile: file name + .java
+java Demo.class   # ❌ Runtime Error!
+java Demo         # ✅ Run: SIRF class name (no extension)
+```
+* **Fix:** Compile mein `.java` lagao, aur run mein sirf class ka naam (`java Demo`) likho.
 
-### ⚠️ Trap 3: `static` ya `String[] args` bhool jaana
-* **Confusion:** Agar `public void main(String[] args)` ya `public static void main()` likh diya, to kya compile error aayega?
-* **Reality / Solution:**
-  * **Compile ho jayega (`javac` error nahi dega)!** Kyunki Java use ek normal method samjhega.
-  * Lekin jab **`java Demo`** run karoge, tab **Runtime Error** aayega: *"Main method not found in class Demo"*. JVM ko exact `public static void main(String[] args)` signature hi chahiye!
+### ⚠️ Trap 2: File Name aur `public class` Name Mismatch (Gatekeeper Trap)
+* **Kya hota hai:** File ka naam `First.java` rakha aur andar `public class Demo` likh diya.
+* **Nateeja:** Gatekeeper (`javac`) code compile hi nahi hone dega (`class Demo is public, should be declared in a file named Demo.java`). *(Agar class `public` nahi hai to compile ho jayega, par `.class` file `Demo.class` hi banegi aur run `java Demo` se hoga, `First` se nahi).*
+```java
+// File: First.java
+public class Demo { } // ❌ Gatekeeper Error: file name 'Demo.java' hona chahiye!
+```
+* **Fix:** Hamesha `public class` ka naam aur `.java` file ka naam exact same (`PascalCase`) rakho.
 
-### ⚠️ Trap 4: "Kya JEE aur Spring Boot ek hi cheez hain?"
-* **Confusion:** Naye devs sochte hain Spring Boot padhne ke liye pehle purana JEE (Servlets/JSP) master karna padega.
-* **Reality / Solution:**
-  * **JEE (ab Jakarta EE)** official enterprise specification hai (Servlets, JPA, etc.).
-  * **Spring Boot** ek third-party framework hai jo JEE ke core standards (jaise Servlets/Tomcat, JPA) ko internally use karke backend development ko 10x fast aur easy banata hai.
-  * Industry mein direct **JSE (Core Java) $\rightarrow$ Spring Boot** jaya jata hai (Servlets ka bas basic idea kaafi hota hai).
+### ⚠️ Trap 3: `main()` Mein `static` Ya `String[] args` Bhool Jaana (Runtime Trap)
+* **Kya hota hai:** Tumne `public void main(String[] args)` (bina `static` ke) ya `public static void main()` (bina `String[] args` ke) likh diya.
+* **Nateeja:** **Gatekeeper (`javac`) ise PASS kar dega!** Kyunki syntax valid hai (Java use ek normal method samjhega). Lekin **`java Demo`** run karne par **Runtime Error** aayega: `Main method not found` ya `Main method is not static`.
+```java
+public class Demo {
+    public void main(String[] args) { // ❌ Compiles fine, crashes at Runtime!
+        System.out.println("Hi");
+    }
+}
+```
+* **Fix:** Entry point signature hamesha exact rakho: `public static void main(String[] args)`.
+
+### ⚠️ Trap 4: "Spring Boot Padhne Ke Liye Pehle JEE (Servlets/JSP) Master Karna Padega?" (Conceptual Trap)
+* **Kya hota hai:** Naye devs sochte hain JEE aur Spring Boot do alag competing cheezein hain ya purana JSP ratna zaroori hai.
+* **Nateeja:** Faltu mein 2 mahine purani legacy tech par time waste ho jaata hai.
+* **Asli Logic:** **JEE (Jakarta EE)** official enterprise specification hai (Servlets, JPA), aur **Spring Boot** usi ke standards (Tomcat Servlet container, JPA) ko wrap karke 10x fast backend banata hai.
+* **Fix:** Seedha **JSE (Core Java) $\rightarrow$ Spring Boot** jao (Servlets ka bas basic request-response idea kaafi hai).
 
 ---
 

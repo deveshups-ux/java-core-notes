@@ -115,34 +115,40 @@ $$\text{Number} = (-1)^{\text{Sign}} \times (1.\text{Mantissa}) \times 2^{\text{
 
 ---
 
-## 4. Developer Kahan Confuse Hote Hain? (Common Mistakes & Traps)
+## 4. Developer Kahan Confuse Hote Hain? (Gatekeeper vs Runtime Traps)
 
-### ⚠️ Trap 1: Payment / Money / E-Commerce App Mein `double` Use Karna
-* **Mistake:** Tumhare Razorpay/OneCart jaise backend mein price ya wallet balance ko `double` mein calculate karke `if (walletBalance == 100.0)` check karna.
-* **Confusion:** User ke ₹0.10 + ₹0.20 check karne par `false` aa jayega aur transaction fail ho jayega!
-* **Solution (Production Rule):**
-  1. Ya to **`BigDecimal`** class use karo (Banking/FinTech standard).
-  2. Ya fir amount ko smallest unit (**Paise / Cents**) mein convert karke **`long`** mein store karo (e.g., ₹10.50 $\rightarrow$ `1050L` paise — Razorpay API bhi yahi karti hai!).
+* **Gatekeeper (`javac`):** `double` syntax ko bilkul pass kar deta hai kyunki syntax sahi hai.
+* **Runtime Trap:** Execution ke waqt IEEE 754 binary rounding aur integer division ke niyam silent wrong results ya crash de dete hain.
 
-### ⚠️ Trap 2: Do `double` Values Ko `==` Se Compare Karna
-* **Mistake:** `if (result == 0.3)` likhna.
-* **Solution:** Hamesha ek chhota tolerance (**Epsilon**) check lagao:
-  ```java
-  double eps = 1e-9; // 0.000000001
-  if (Math.abs(result - 0.3) < eps) {
-      System.out.println("Equal hain!");
-  }
-  ```
+### ⚠️ Trap 1: Payment / Money / E-Commerce App Mein `double` Use Karna (Runtime Precision Trap)
+* **Kya hota hai:** Binary (base-2) mein `0.1` aur `0.2` infinite repeating fractions hote hain, isliye `double` unhe round-off karke store karta hai.
+* **Nateeja:** Gatekeeper koi error nahi dega, par runtime par `0.1 + 0.2` **`0.30000000000000004`** ban jaata hai aur `if (balance == 0.3)` **`false`** ho kar payment logic tod deta hai!
+```java
+double total = 0.1 + 0.2;
+System.out.println(total == 0.3); // ❌ Output: false (total = 0.30000000000000004)
+```
+* **Fix:** Banking/Razorpay/Billing mein hamesha **`BigDecimal("0.1")`** (String constructor + `.compareTo()`) ya **`long`** (paise/cents mein, e.g., `1050L`) use karo!
 
-### ⚠️ Trap 3: `1 / 0` vs `1.0 / 0.0` (Integer vs Float Division)
-* **Confusion:** Dono mein zero se divide kar rahe hain, to kya dono crash honge?
-* **Reality / Solution:**
-  * `1 / 0` (integers) $\rightarrow$ **`ArithmeticException: / by zero`** (Program crash!).
-  * `1.0 / 0.0` (floating point) $\rightarrow$ Crash **nahi** hoga! IEEE 754 ke hisaab se **`Infinity`** return karega (aur `0.0 / 0.0` return karega **`NaN`** — Not a Number).
+### ⚠️ Trap 2: Do `double` Values Ko `==` Se Compare Karna (Runtime Trap)
+* **Kya hota hai:** Chhote binary rounding error ke baad do mathematically equal `double` values aapas mein slightly alag ho jaati hain.
+* **Nateeja:** `result == 0.3` silent `false` return kar deta hai.
+```java
+double eps = 1e-9;
+if (Math.abs(result - 0.3) < eps) { // ✅ Tolerance check
+    System.out.println("Equal hain!");
+}
+```
+* **Fix:** Kabhi `==` se float/double compare mat karo — hamesha **`Math.abs(a - b) < 1e-9`** (Epsilon) use karo.
 
-### ⚠️ Trap 4: "Kya mujhe har number ka Bias aur Mantissa haath se nikalna aana chahiye?"
-* **Confusion:** Lecture dekh ke lagta hai ki agar `127` bias wala math bhool gaye to Java nahi aayegi.
-* **Reality / Solution:** Bilkul nahi! Backend & DSA coding mein tumhe **kabhi haath se IEEE 754 bits nahi nikalni hoti**. Sirf is concept ka **use-case** yaad rakho: *floating numbers approximate hote hain, exact nahi.*
+### ⚠️ Trap 3: `1 / 0` vs `1.0 / 0.0` (Runtime Crash vs `Infinity` Trap)
+* **Kya hota hai:** `1 / 0` integer arithmetic use karta hai (jisme zero division undefined hai), jabki `1.0 / 0.0` IEEE 754 floating-point rules follow karta hai.
+* **Nateeja:** Gatekeeper dono ko compile kar deta hai, par runtime par `1 / 0` program ko **`ArithmeticException: / by zero`** se crash kar deta hai, jabki `1.0 / 0.0` crash nahi hota — **`Infinity`** deta hai (aur `0.0 / 0.0` **`NaN`** deta hai)!
+* **Fix:** Integer division se pehle hamesha `if (divisor != 0)` check lagao.
+
+### ⚠️ Trap 4: "Kya mujhe har number ka Bias aur Mantissa haath se nikalna aana chahiye?" (Study Priority Trap)
+* **Kya hota hai:** Lecture ka heavy architecture dekh kar log manual `127` bias math ratne mein ghanto barbaad kar dete hain.
+* **Nateeja:** Backend/Spring Boot interviews mein iska manual math kabhi nahi puchte aur asli coding concepts peechhe chhoot jaate hain.
+* **Fix:** Sirf **3-part structure** (Sign + Exponent + Mantissa) aur **precision loss (`0.1 + 0.2 != 0.3` $\rightarrow$ `BigDecimal`)** dimaag mein rakho!
 
 ---
 

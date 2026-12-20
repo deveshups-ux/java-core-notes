@@ -117,28 +117,54 @@ class Car {
 
 ---
 
-## 6. Developer Kahan Confuse Hote Hain? (Common Mistakes & Traps)
+## 6. Developer Kahan Confuse Hote Hain? (Gatekeeper vs Runtime Traps)
 
-### ⚠️ Trap 1: Parameterized Constructor Likhne Ke Baad `new Car()` Fail Ho Jaata Hai!
-* **Mistake:** Tumne `Car(String brand)` bana diya, aur `main()` mein likha `Car c = new Car();`!
-* **Result:** **Compile Error!** Kyunki jaise hi tum apna ek bhi constructor likh dete ho, Java compiler apna Default No-Arg constructor **banana band kar deta hai**!  
-  **Fix:** Agar `new Car()` bhi chahiye, to khud `Car() {}` explicitly likho!
+* **Gatekeeper (`javac`):** Default constructor removal, `this(...)` placement, aur cyclic chaining compile time par hi check karta hai.
+* **Runtime / Silent Logic Trap:** `void` lagane se constructor normal method ban jaata hai aur `this` bhoolne se fields `null` reh jaati hain.
 
-### ⚠️ Trap 2: Galti Se Constructor Ke Aage `void` Likh Dena!
-* **Mistake:** `public void Car() { System.out.println("Created"); }`
-* **Result:** Compiler error **nahi** aayega! Java ise ek **normal method** samajh lega jiska naam galti se class jaisa hai — aur `new Car()` karne par ye chalega hi nahi!
+### ⚠️ Trap 1: Parameterized Constructor Likhne Ke Baad `new Car()` Fail! (Gatekeeper Trap)
+* **Kya hota hai:** Java compiler apna Default No-Arg Constructor sirf tabhi add karta hai jab class mein **zero** constructors hon. Jaise hi tumne `Car(String brand)` likha, compiler default `Car()` banana band kar deta hai!
+* **Nateeja:** `new Car()` likhne par Gatekeeper turant compile error dega (`constructor Car in class Car cannot be applied to given types`).
+```java
+class Car {
+    Car(String brand) {}
+}
+// Car c = new Car(); // ❌ Gatekeeper Error! Default constructor ab exist nahi karta!
+```
+* **Fix:** Agar bina arguments ke `new Car()` bhi chahiye, to khud `Car() {}` explicitly likho.
 
-### ⚠️ Trap 3: `this` Na Likhne Se Values `null` / `0` Reh Jaati Hain
-* **Mistake:** `Student(String name) { name = name; }`
-* **Result:** Local parameter `name` khud ko hi assign hota rehta hai, aur object ka `this.name` **`null`** hi pada rehta hai!
+### ⚠️ Trap 2: Galti Se Constructor Ke Aage `void` Likh Dena! (Silent Logic Trap)
+* **Kya hota hai:** Constructor ke aage return type (`void` bhi) nahi hota. Agar tum `public void Car()` likh doge, to Gatekeeper ise error nahi maanta — wo ise ek **normal method** maan leta hai!
+* **Nateeja:** `new Car()` chalane par tumhara constructor logic **kabhi chalega hi nahi**, aur saari fields `null`/`0` reh jayengi!
+```java
+class Car {
+    String brand;
+    public void Car() { brand = "Honda"; } // ❌ Method ban gaya, constructor nahi!
+}
+// new Car().brand -> null!
+```
+* **Fix:** Constructor ke naam ke aage kabhi `void` ya koi return type mat lagao.
 
-### ⚠️ Trap 4: Recursive / Cyclic Constructor Chaining
-* **Mistake:** `Car()` calls `this(10)` aur `Car(int)` calls `this()`!
-* **Result:** **Compile Error (`recursive constructor invocation`)** — Java compile time par hi infinite constructor loop rok deta hai!
+### ⚠️ Trap 3: `this` Bhoolne Se Values `null` / `0` Reh Jaati Hain (Silent Logic Trap)
+* **Kya hota hai:** `Student(String name) { name = name; }` mein dono `name` local parameter ko hi point karte hain (Variable Shadowing) — object ka Heap field untouched reh jaata hai!
+* **Nateeja:** Gatekeeper pass kar deta hai, par runtime par `s1.name` hamesha **`null`** print karta hai!
+```java
+Student(String name) {
+    // name = name;      // ❌ Parameter khud ko hi assign hua -> this.name abhi bhi null!
+    this.name = name;    // ✅ Heap field updated!
+}
+```
+* **Fix:** Jab parameter aur field naam same hon, left side par hamesha **`this.field`** lagao.
 
-### ⚠️ Trap 5: `this(...)` Ko Second Line Par Rakhna
-* **Mistake:** Pehle `System.out.println("Hi");` likh kar line 2 par `this("BMW", 100);` likhna.
-* **Result:** **Compile Error!** Chaining statement hamesha Line 1 par honi chahiye.
+### ⚠️ Trap 4: Recursive / Cyclic Constructor Chaining (Gatekeeper Trap)
+* **Kya hota hai:** `Car()` `this(10)` ko call kare aur `Car(int)` wapas `this()` ko call kare!
+* **Nateeja:** Runtime stack overflow hone se pehle hi Gatekeeper compile error dekar rok deta hai (`recursive constructor invocation`).
+* **Fix:** Constructor chaining hamesha ek-tarfa (**acyclic**) rakho — chhote constructors bade master constructor ko call karein.
+
+### ⚠️ Trap 5: `this(...)` Ko Second Line Par Rakhna (Gatekeeper Trap)
+* **Kya hota hai:** Chained constructor pehle base initialization karta hai, isliye Java `this(...)` ko **Line 1** par hi allow karta hai.
+* **Nateeja:** `System.out.println("Hi"); this("BMW", 100);` likhne par Gatekeeper compile error dega (`call to this must be first statement in constructor`).
+* **Fix:** `this(...)` ko hamesha constructor ki sabse pehli line par rakho.
 
 ---
 

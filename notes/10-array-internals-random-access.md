@@ -109,25 +109,33 @@ Isiliye `names[1]` ka address bhi `Base + (1 × ref_size)` se **$O(1)$** mein mi
 
 ---
 
-## 8. Developer Kahan Confuse Hote Hain? (Common Mistakes & Traps)
+## 8. Developer Kahan Confuse Hote Hain? (Gatekeeper vs Runtime Traps)
 
-### ⚠️ Trap 1: "Java mein 2D array ek single continuous rectangle mein store hoti hai"
-* **Confusion:** C/C++ padh ke aane wale sochte hain `matrix[0][cols]` likhne par `matrix[1][0]` mil jayega.
-* **Reality / Solution:** Nahi! Java mein har row ek alag Heap object hai (memory mein door-door ho sakti hain), aur bounds check har dimension par alag hota hai!
+* **Gatekeeper (`javac`):** `new int[-5]` jaisi valid `int` size expressions ko pass kar deta hai kyunki compiler runtime values nahi check karta.
+* **Runtime / Memory Trap:** Negative size par crash aur Heap layout ki galat samajh performance/bugs laati hai.
 
-### ⚠️ Trap 2: "`String[]` mein Strings khud contiguous array ke andar rehti hain"
-* **Confusion:** Agar `"Devesh"` change kiya ya badi String daali to poora array shift karna padega?
-* **Reality / Solution:** Bilkul nahi! Array ke dabbon mein sirf **pointers/references** rakhe hain (sab exact same size ke). Nayi String Heap mein kahin aur banegi aur bas array slot mein naya address update ho jayega!
+### ⚠️ Trap 1: "Java Mein 2D Array Ek Single Continuous Rectangle Hoti Hai" (Memory Layout Trap)
+* **Kya hota hai:** C/C++ mein 2D array ek continuous matrix hoti hai, isliye log sochte hain `matrix[0][cols]` likhne par agle row ka `matrix[1][0]` mil jayega.
+* **Nateeja:** Java mein har row ek alag independent Heap object hai (memory mein door-door ho sakti hain) aur har dimension par bounds check hota hai — to `matrix[0][cols]` **`ArrayIndexOutOfBoundsException`** fekega!
+* **Fix:** Java 2D array ko hamesha **"Array of 1D Row References"** samjho.
 
-### ⚠️ Trap 3: `new int[-5]` — Compile Hoga Ya Crash?
-* **Confusion:** Negative size likhne par compiler pakad lega?
-* **Reality / Solution:** **Compile ho jayega!** Kyunki syntax valid hai (`int` argument). Lekin runtime par JVM **`NegativeArraySizeException`** throw karegi!
+### ⚠️ Trap 2: "`String[]` Mein Strings Khud Contiguous Array Ke Andar Rehti Hain" (Memory Layout Trap)
+* **Kya hota hai:** Log sochte hain agar `"Ram"` ki jagah `"Antigravity"` daal dein to poora array shift karna padega kyunki nayi String lambi hai.
+* **Nateeja:** Galat mental model! Array ke slots mein Strings nahi, sirf unke **fixed-size 4/8-byte pointers (references)** contiguous pade hote hain. Nayi String Heap mein kahin aur banti hai aur slot mein sirf pointer update hota hai!
+* **Fix:** `String[]` = Contiguous references pointing to separate Heap/Pool String objects.
 
-### ⚠️ Trap 4: Performance — `int[]` vs `Integer[]`
-* **Confusion:** Dono mein integer hi store ho rahe hain, to kya farq hai?
-* **Reality / Solution:**
-  * `int[]`: Actual numbers contiguous pade hain $\rightarrow$ **Super fast, zero GC overhead**.
-  * `Integer[]`: Har number ek alag Heap Object (16+ bytes) hai + array mein sirf pointers hain (**Pointer Chasing** + Cache misses + 4x memory!). High-performance backend/DSA mein primitives (`int[]`) prefer karo.
+### ⚠️ Trap 3: `new int[-5]` — Compile Hoga Ya Crash? (Gatekeeper vs Runtime Trap)
+* **Kya hota hai:** Gatekeeper (`javac`) sirf check karta hai ki `[...]` ke andar ek `int` expression hai ya nahi — `-5` ek valid `int` hai, isliye **Gatekeeper pass kar deta hai!**
+* **Nateeja:** Program run hote hi jab JVM Heap par negative memory allocate karne jaati hai, to **`NegativeArraySizeException`** throw karke crash ho jaati hai!
+```java
+int[] arr = new int[-5]; // ✅ Gatekeeper PASS! ❌ Runtime Crash: NegativeArraySizeException!
+```
+* **Fix:** Dynamic array size lene se pehle hamesha `if (n < 0)` check lagao.
+
+### ⚠️ Trap 4: `int[]` vs `Integer[]` Performance Trap (Memory & Cache Trap)
+* **Kya hota hai:** Dono mein integer values hi store hoti hain, par `int[]` raw 4-byte primitives ek saath rakhta hai, jabki `Integer[]` har number ko ek 16+ byte Heap object bana kar pointers rakhta hai.
+* **Nateeja:** `Integer[]` 4x–5x zyada RAM leta hai, CPU cache misses badhata hai (Pointer Chasing), aur Garbage Collector par load dalta hai.
+* **Fix:** Performance-critical loops aur DSA mein hamesha primitive arrays (`int[]`) prefer karo (`ArrayList<Integer>` tabhi use karo jab dynamic resizing chahiye).
 
 ---
 

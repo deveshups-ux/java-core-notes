@@ -83,19 +83,25 @@
   * `while` (jab count na pata ho, 0+ runs), `do-while` (kam se kam 1 baar chalana ho, e.g., retry/menu, `;` at end), `for` (fixed count).
   * Java mein C wala `goto` hata diya gaya (kyunki `goto` se code spaghetti ban jaata tha), lekin nested loops se ek jhatke mein bahar nikalne ke liye **Labeled `break outer;`** diya gaya!
 * **💻 Lens #3 (Gatekeeper vs Runtime Traps — OA Favorites):**
-  ```java
-  // Trap 1: while + continue = INFINITE LOOP!
-  int i = 1;
-  while (i <= 5) {
-      if (i == 3) continue; // ❌ for loop mein continue i++ par jaata hai, while mein condition par!
-      i++;
-  }
-
-  // Trap 2: byte overflow loop = INFINITE LOOP!
-  for (byte b = 0; b <= 127; b++) { } // ❌ 127++ wraps to -128, which is <= 127 forever!
-  // Note: Gatekeeper ne b++ allow kiya kyunki ++ implicit cast karta hai!
-  ```
-  * **Trap 3 (JS `let` Shadowing Habit):** Same method mein `int i = 0;` ke andar `for (int i = 0; ...)` likhoge to Java Gatekeeper error de dega (`variable i is already defined`)!
+  * **Trap 1: `while` + `continue` = Infinite Loop (Runtime Trap)**  
+    *Kya hota hai:* `for` loop mein `continue` seedha update (`i++`) par jaata hai, par `while` mein `continue` seedha condition (`i <= 5`) par jump karta hai — neeche wala `i++` skip ho jaata hai!  
+    *Nateeja:* `i = 3` par atak kar infinite loop ban jaata hai. *Fix:* `continue` se pehle `i++` likho ya `for` loop use karo.
+    ```java
+    int i = 1;
+    while (i <= 5) {
+        if (i == 3) continue; // ❌ i++ skip ho jayega -> Infinite Loop!
+        i++;
+    }
+    ```
+  * **Trap 2: `byte` Overflow = Infinite Loop (Runtime Trap)**  
+    *Kya hota hai:* `b++` khud implicit cast `(byte)(b + 1)` karta hai, isliye Gatekeeper pass kar deta hai. Lekin `127` par `b++` wrap-around hokar `-128` ban jaata hai (jo `<= 127` true hai!).  
+    *Nateeja:* Loop kabhi nahi rukta! *Fix:* `int b = 0` use karo.
+    ```java
+    for (byte b = 0; b <= 127; b++) { } // ❌ 127++ wraps to -128 forever!
+    ```
+  * **Trap 3: Variable Shadowing = Compile Error (Gatekeeper Trap)**  
+    *Kya hota hai:* JS (`let`) ki tarah Java ek hi method ke andar same naam ka local variable dobara declare nahi karne deta (`int i = 0;` ke andar `for (int i = 0; ...)`).  
+    *Nateeja:* Gatekeeper (`javac`) compile error dega (`variable i is already defined`). *Fix:* `for (i = 0; ...)` ya naya naam `int j` use karo.
 
 ### 🎤 Interviewer Kaise Sawal Puchta Hai?
 1. **Q1:** *"Java mein `goto` kyun nahi hai, aur nested loops se bahar nikalne ke liye kya use karte hain?"*  

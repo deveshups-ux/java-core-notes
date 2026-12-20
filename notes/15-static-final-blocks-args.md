@@ -132,28 +132,35 @@ public class CliTool {
 
 ---
 
-## 6. Developer Kahan Confuse Hote Hain? (Common Mistakes & Traps)
+## 6. Developer Kahan Confuse Hote Hain? (Gatekeeper vs Runtime Traps)
 
-### ⚠️ Trap 1: `final` Object Reference Ka Matlab Object Immutable Nahi Hota!
-* **Mistake / Confusion (Same JS `const` trap!):**
-  ```java
-  final Student s = new Student("Ram");
-  s.name = "Shyam";          // ✅ VALID! Object ke andar ka data badal sakta hai!
-  // s = new Student("Ali"); // ❌ Compile Error! Reference variable 's' reassign nahi ho sakta!
-  ```
-* **Reality / Solution:** `final` variable ke andar stored value (primitive value ya Heap **address**) ko lock karta hai — Heap object ke fields ko nahi!
+* **Gatekeeper (`javac`):** `final` reassignment, blank `final` initialization rules, aur `static` se non-static access ko compile time par rok deta hai.
+* **Runtime / Concept Trap:** `final` reference ka mutation, Static Method Hiding, aur empty `args` array behavior mein confusion hota hai.
 
-### ⚠️ Trap 2: Static Method Ko Override Kiya Ja Sakta Hai?
-* **Confusion:** Child class mein same signature ka static method likha to kya wo Override ho gaya?
-* **Reality / Solution:** **Nahi!** Static methods **override nahi hote** — usko **Method Hiding** kehte hain! Static method object par nahi, **Reference Type (Compile-Time)** par resolve hota hai.
+### ⚠️ Trap 1: `final` Object Reference Ka Matlab Object Immutable Nahi Hota! (Gatekeeper vs Mutation Trap)
+* **Kya hota hai:** Bilkul JS `const` ki tarah, `final` variable ke andar rakhi value (Heap **address**) ko lock karta hai — Heap object ke andar ke mutable fields ko nahi!
+* **Nateeja:** `s = new Student("Ali");` par Gatekeeper compile error dega, par **`s.name = "Shyam";` ✅ compile aur run dono ho jayega!**
+```java
+final Student s = new Student("Ram");
+s.name = "Shyam";          // ✅ VALID! Object ke andar ka data badal sakta hai!
+// s = new Student("Ali"); // ❌ Gatekeeper Error: final reference reassign nahi ho sakta!
+```
+* **Fix:** Agar object ko poora immutable banana hai, to uske fields ko `private final` rakho aur setters mat do (jaise `String`).
 
-### ⚠️ Trap 3: Blank `final` Variable Kab Initialize Kar Sakte Hain?
-* **Rule:**
-  * Agar instance variable `final int id;` hai (bina value diye) $\rightarrow$ use **Constructor** mein har object ke liye alag value de sakte ho!
-  * Agar `static final int CODE;` hai $\rightarrow$ use sirf declaration par ya **`static { }`** block mein hi initialize kar sakte ho (constructor mein ❌ nahi!).
+### ⚠️ Trap 2: Static Method Ko Override Kiya Ja Sakta Hai? (Compile-Time Hiding Trap)
+* **Kya hota hai:** Agar Child class mein Parent ke `static` method jaisa exact same `static` method likh do, to wo Overriding (Runtime Polymorphism) **nahi** hota — use **Method Hiding** kehte hain!
+* **Nateeja:** `Parent p = new Child(); p.staticMethod();` call karne par Child ka nahi, **Parent (Reference type)** ka static method chalega!
+* **Fix:** Runtime overriding sirf non-static instance methods par hoti hai, `static` methods par nahi.
 
-### ⚠️ Trap 4: Static Block vs `main()` Bina `main()` Ke Chal Sakta Hai?
-* Java 6 tak `static {}` bina `main()` ke chal jaata tha; **Java 7+ mein `main()` ke bina program run nahi hota** (`Main method not found` pehle check hota hai!).
+### ⚠️ Trap 3: Blank `final` Variable Kab Initialize Kar Sakte Hain? (Gatekeeper Trap)
+* **Kya hota hai:** Bina value diye chhoda gaya `final` variable (`final int id;`) life mein sirf **1 baar** set ho sakta hai.
+* **Nateeja:** Instance `final` ko **Constructor** mein set na karo ya `static final` ko Constructor mein set karne ki koshish karo, to Gatekeeper compile error de dega!
+* **Fix:** Instance blank `final` $\rightarrow$ **Constructor** mein set karo; `static final` $\rightarrow$ declaration par ya **`static { }`** block mein set karo.
+
+### ⚠️ Trap 4: Static Block Bina `main()` Ke Chal Sakta Hai? (Runtime Entry Trap)
+* **Kya hota hai:** Java 6 tak `static {}` bina `main()` ke chal jaata tha, par Java 7+ mein JVM program launch karte hi pehle `main` method dhundhti hai.
+* **Nateeja:** Gatekeeper compile to kar dega, par runtime par `Main method not found` error aayega aur `static {}` nahi chalega.
+* **Fix:** Program entry ke liye hamesha `public static void main(String[] args)` rakho.
 
 ---
 

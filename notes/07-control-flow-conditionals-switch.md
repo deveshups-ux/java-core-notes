@@ -122,39 +122,75 @@ String access = switch (role) {
 
 ---
 
-## 5. Developer Kahan Confuse Hote Hain? (Common Mistakes & Traps)
+## 5. Developer Kahan Confuse Hote Hain? (Gatekeeper vs Runtime Traps)
 
-### ⚠️ Trap 1: `break` Bhool Jaana (**Switch Fall-Through**)
-* **Mistake:** `case 1:` ke baad `break;` nahi likha.
-* **Result:** Agar `day = 1` hai, to `case 1` ke saath-saath **`case 2`, `case 3` sab execute ho jayenge** jab tak agla `break` ya switch ka end na aa jaye! Isko **Fall-through** kehte hain.
-* **Note:** Kabhi-kabhi fall-through jaanboojh kar use hota hai (e.g., `case 6: case 7: print("Weekend"); break;`).
+* **Gatekeeper (`javac`):** `switch` case constants aur `if` ke `boolean` type ko compile time par check karta hai.
+* **Runtime Trap:** Syntax valid hone par bhi missing `break`, `null` string, ya extra `;` runtime par silent bugs ya crash laate hain.
 
-### ⚠️ Trap 2: `if (flag = true)` — Silent Bug!
-* **Confusion:** `if (x = 5)` likhne par error aata hai (because `5` is `int`, not `boolean`). To log sochte hain `=` par hamesha compiler bacha lega.
-* **Trap:** Agar `flag` ek **`boolean`** hai (`boolean flag = false;`), to **`if (flag = true)`** compile error **NAHI dega**! Ye `flag` ko `true` set kar dega aur `if` block hamesha chal jayega!
-* **Solution:** Kabhi `== true` ya `= true` mat likho — seedha `if (flag)` ya `if (!flag)` likho!
+### ⚠️ Trap 1: `break` Bhool Jaana — Switch Fall-Through (Runtime Logic Trap)
+* **Kya hota hai:** Jab `case 1` match hota hai aur uske baad `break;` nahi likha hota, to JVM neeche ke saare cases bina unki condition check kiye line se chala deti hai.
+* **Nateeja:** `day = 1` hone par `"Mon"`, `"Tue"`, `"Default"` sab print ho jaate hain!
+```java
+switch (day) {
+    case 1: System.out.println("Mon"); // ❌ break missing -> Mon & Tue dono print honge!
+    case 2: System.out.println("Tue");
+}
+```
+* **Fix:** Har `case` ke end mein `break;` lagao, ya modern Java 14+ ka **`case 1 -> System.out.println("Mon");`** use karo.
 
-### ⚠️ Trap 3: `if (age > 18);` — Extra Semicolon Trap
-* **Mistake:** `if (age > 18); { System.out.println("Adult"); }`
-* **Result:** `;` lagate hi `if` ka empty statement wahin khatam ho gaya! Uske baad `{ ... }` ek normal block ban gaya jo **hamesha chalega**, chahe `age = 5` hi kyun na ho!
+### ⚠️ Trap 2: `if (flag = true)` — Silent Boolean Bug! (Runtime Logic Trap)
+* **Kya hota hai:** `if (x = 5)` par Gatekeeper error deta hai (kyunki `5` `int` hai, `boolean` nahi). Lekin agar `flag` khud ek **`boolean`** hai, to `flag = true` assignment ek `boolean` value (`true`) return karta hai — isliye Gatekeeper ise **PASS** kar deta hai!
+* **Nateeja:** Chahe `flag` pehle `false` tha, `if (flag = true)` use `true` set karke hamesha `if` block chala deta hai!
+```java
+boolean isAdmin = false;
+if (isAdmin = true) { // ❌ Gatekeeper PASS! isAdmin true ho gaya aur andar ghus gaya!
+    System.out.println("Access Granted!");
+}
+```
+* **Fix:** Kabhi `== true` ya `= true` mat likho — hamesha sirf `if (isAdmin)` ya `if (!isAdmin)` likho.
 
-### ⚠️ Trap 4: `switch` Mein `NullPointerException` (`String`)
-* **Trap:** Agar `String role = null;` ho aur tum `switch (role)` chalao, to `default` nahi chalega — seedha **`NullPointerException`** crash aa jayega!
-* **Solution:** Switch se pehle `if (role != null)` check lagao (Java 21+ mein `case null ->` bhi aa gaya hai!).
+### ⚠️ Trap 3: `if (age > 18);` — Extra Semicolon Trap (Runtime Logic Trap)
+* **Kya hota hai:** `if (...)` ke turant baad `;` lagate hi `if` ka statement ek khali (empty) statement ban kar wahin khatam ho jaata hai.
+* **Nateeja:** Gatekeeper pass kar dega, aur neeche `{ System.out.println("Adult"); }` ek normal block ban kar **hamesha chalega** — chahe `age = 5` ho!
+```java
+if (age > 18); {                   // ❌ ';' ne if ko yahin band kar diya!
+    System.out.println("Adult");   // Hamesha chalega!
+}
+```
+* **Fix:** `if (...)` ya `for (...)` ke turant baad kabhi semicolon `;` mat lagao.
 
-### ⚠️ Trap 5: Dangling `else` (Braces `{}` Na Lagana)
-* **Mistake:**
-  ```java
-  if (a > 0)
-      if (b > 0) System.out.println("Both +ve");
-  else
-      System.out.println("a <= 0?"); // ❌ Galat! Ye inner 'if (b > 0)' ka else hai!
-  ```
-* **Reality / Solution:** Java indentation (spaces) nahi dekhta! Bina `{}` ke `else` hamesha **sabse nazdeeki (nearest) `if`** se judta hai. Hamesha `{ }` curly braces use karo, chahe 1 hi line ho!
+### ⚠️ Trap 4: `switch (null)` Par `NullPointerException` (Runtime Crash Trap)
+* **Kya hota hai:** Traditional `switch (role)` internally `String` par `.hashCode()` aur `.equals()` call karta hai.
+* **Nateeja:** Agar `role` `null` hua, to execution `default:` par **nahi** jaayega — seedha **`NullPointerException`** crash aayega!
+```java
+String role = null;
+switch (role) { // ❌ Runtime Crash (NPE), default bhi nahi chalega!
+    default: System.out.println("Guest");
+}
+```
+* **Fix:** Switch se pehle `if (role == null)` check lagao (ya Java 21+ mein `case null ->` use karo).
 
-### ⚠️ Trap 6: `switch` Case Mein Non-Constant Variable
-* **Mistake:** `int target = 10; switch (x) { case target: ... }` $\rightarrow$ **Compile Error!** (`constant expression required`).
-* **Fix:** Variable `final int target = 10;` hona chahiye ya direct literal (`case 10:`).
+### ⚠️ Trap 5: Bina Braces `{}` Ke Dangling `else` (Runtime Logic Trap)
+* **Kya hota hai:** Java indentation (spaces) nahi dekhta — bina `{}` ke `else` hamesha **sabse nazdeeki (nearest) unmatched `if`** se judta hai, outer `if` se nahi!
+* **Nateeja:** Code dekhne mein lagta hai `else` outer `if` ka hai, par runtime par wo inner `if` ke false hone par chal jaata hai.
+```java
+if (a > 0)
+    if (b > 0) System.out.println("Both +ve");
+else
+    System.out.println("a <= 0?"); // ❌ Galat! Ye inner 'if (b > 0)' ka else hai!
+```
+* **Fix:** Chahe `if`/`else` mein sirf 1 line ho, hamesha `{ }` curly braces lagao.
+
+### ⚠️ Trap 6: `switch` Case Mein Non-Constant Variable (Gatekeeper Trap)
+* **Kya hota hai:** `switch` jump table banane ke liye compiler ko saari `case` values compile time par hi fixed chahiye hoti hain.
+* **Nateeja:** Gatekeeper compile error dega (`constant expression required`).
+```java
+int target = 10;
+switch (x) {
+    case target: System.out.println("Match"); // ❌ Gatekeeper Error: target final nahi hai!
+}
+```
+* **Fix:** Literal (`case 10:`) use karo ya variable ko `final int target = 10;` banao (ya dynamic checks ke liye `if-else` lagao).
 
 ---
 

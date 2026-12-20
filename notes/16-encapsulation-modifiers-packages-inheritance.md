@@ -140,23 +140,40 @@ class Dog extends Animal {
 
 ---
 
-## 6. Developer Kahan Confuse Hote Hain? (Common Mistakes & Traps)
+## 6. Developer Kahan Confuse Hote Hain? (Gatekeeper vs Runtime Traps)
 
-### ⚠️ Trap 1: Parent Mein Parameterized Constructor Ho Aur Child Mein `super(...)` Bhool Jaana!
-* **Mistake:** Parent mein `Animal(String type)` likha (no-arg `Animal()` hata diya), aur Child mein `Dog() { ... }` likh diya bina `super(...)` ke!
-* **Result:** **Compile Error!** Kyunki compiler chupchap Child constructor ki Line 1 par **`super();`** (no-arg) daalta hai — aur Parent mein no-arg constructor hai hi nahi!  
-  **Fix:** Child mein explicitly `super("Mammal");` likho!
+* **Gatekeeper (`javac`):** Missing `super(...)`, `this(...) + super(...)` clash, aur cross-package visibility violations ko compile time par hi rok deta hai.
+* **Conceptual / Order Trap:** Parent-first constructor execution order aur `default` vs `protected` scope difference mein confusion hota hai.
 
-### ⚠️ Trap 2: `this(...)` aur `super(...)` Ek Constructor Mein Saath Likhna
-* **Mistake:** Line 1 par `this(10);` aur Line 2 par `super();` likhna.
-* **Result:** **Compile Error!** Dono Line 1 maangte hain, isliye ek constructor mein dono kabhi saath nahi aa sakte!
+### ⚠️ Trap 1: Parent Mein Parameterized Constructor Ho Aur Child Mein `super(...)` Bhool Jaana! (Gatekeeper Trap)
+* **Kya hota hai:** Child ke har constructor ki Line 1 par compiler chupchap no-arg **`super();`** daal deta hai (agar tumne kuch nahi likha). Lekin agar Parent mein parameterized `Animal(String type)` likha hai, to Parent ka default no-arg `Animal()` gayab ho chuka hai!
+* **Nateeja:** Gatekeeper Child class par compile error dekar rok deta hai (`constructor Animal in class Animal cannot be applied to given types`).
+```java
+class Animal {
+    Animal(String type) {} // No-arg Animal() gayab!
+}
+class Dog extends Animal {
+    Dog() {
+        super("Mammal");   // ✅ Explicitly likhna zaroori hai, warna Gatekeeper Error!
+    }
+}
+```
+* **Fix:** Child constructor ki Line 1 par explicitly `super(...)` pass karo (ya Parent mein no-arg `Animal() {}` rakho).
 
-### ⚠️ Trap 3: `default` vs `protected` Across Different Packages
-* **Confusion:** `protected` aur `default` mein kya farq hai?
-* **Reality:** Same package mein dono identical hain. Farq **doosre package** mein aata hai: `default` bilkul band ho jaata hai, jabki `protected` sirf **subclass (`extends`)** ke through accessible rehta hai!
+### ⚠️ Trap 2: `this(...)` Aur `super(...)` Ek Constructor Mein Saath Likhna (Gatekeeper Trap)
+* **Kya hota hai:** `this(...)` aur `super(...)` dono rule ke hisaab se constructor ki **Line 1** par hi hone chahiye.
+* **Nateeja:** Ek hi constructor mein dono saath likhne par Gatekeeper compile error deta hai (`call to super must be first statement`).
+* **Fix:** Ek constructor mein dono mein se sirf **ek** hi use karo (`this(...)` wala constructor aakhir mein jis constructor ko call karega, usme `super(...)` chal jayega).
 
-### ⚠️ Trap 4: Constructor Chaining Order (Parent Pehle Banta Hai!)
-* Jab `new Dog()` chalta hai, to pehle **`Object` $\rightarrow$ `Animal` (Parent) $\rightarrow$ `Dog` (Child)** constructor execute hota hai — yani neev (Parent) hamesha pehle banti hai!
+### ⚠️ Trap 3: `default` vs `protected` Across Different Packages (Gatekeeper Access Trap)
+* **Kya hota hai:** Same package ke andar `default` aur `protected` bilkul ek jaise behave karte hain. Farq **doosre package** mein aata hai!
+* **Nateeja:** Doosre package se `default` member access karne par Gatekeeper error deta hai — jabki `protected` member doosre package ki **Child (`extends`) class** mein access ho jaata hai!
+* **Fix:** Package ke bahar sirf subclasses ko access dena ho to `protected` lagao; package ke andar hi lock rakhna ho to `default` (no keyword).
+
+### ⚠️ Trap 4: Constructor Chaining Execution Order (Runtime Initialization Trap)
+* **Kya hota hai:** Log sochte hain `new Dog()` chalne par pehle `Dog()` constructor execute hota hai, fir `Animal()`.
+* **Nateeja:** Order predictions galat ho jaati hain! Asal mein `Dog()` ki Line 1 par `super()` turant upar call bhej deta hai — isliye pehle **`Object` $\rightarrow$ `Animal` (Parent) $\rightarrow$ `Dog` (Child)** ki body poori hoti hai!
+* **Fix:** Yaad rakho: **Neev (Parent) hamesha pehle banti hai, chhat (Child) baad mein!**
 
 ---
 
