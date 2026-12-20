@@ -8,7 +8,8 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 
 | Range | Sheet | Purpose | Link |
 | :-: | :--- | :--- | :--- |
-| 01–10 | **Daily 3-Minute Visual Sprint** | Ultra-short visual boxes, triggers & traps for daily quick recall | [01-10-daily-sprint.md](./daily-revision/01-10-daily-sprint.md) |
+| 01–10 | **Daily 3-Minute Visual Sprint (Part 1)** | Ultra-short visual boxes, triggers & traps for L01–L10 quick recall | [01-10-daily-sprint.md](./daily-revision/01-10-daily-sprint.md) |
+| 11–15 | **Daily 3-Minute Visual Sprint (Part 2)** | Call stack, 16B objects, constructors, pass-by-value & `static`/`final` | [11-15-daily-sprint.md](./daily-revision/11-15-daily-sprint.md) |
 
 ---
 
@@ -18,6 +19,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | :-: | :--- | :--- | :--- |
 | 01–05 | **Engine, Memory & Type Rules Guide** | 4 Mindset Lenses, WH breakdown, Interview Radar & Cross-Questions | [01-05-engine-memory-types-interview-guide.md](./revision-guides/01-05-engine-memory-types-interview-guide.md) |
 | 06–10 | **Operators, Flow & Array Internals Guide** | `tableswitch`, `>>>`, Cache Locality, 4 Lenses & Knockout Q&A | [06-10-operators-flow-arrays-interview-guide.md](./revision-guides/06-10-operators-flow-arrays-interview-guide.md) |
+| 11–15 | **Methods, Recursion & OOPs Core Guide** | Call stack, 16B objects, `this(...)`, Pass-by-Value proof, Shallow/Deep, `static`/`final` | [11-15-methods-recursion-oops-interview-guide.md](./revision-guides/11-15-methods-recursion-oops-interview-guide.md) |
 
 ---
 
