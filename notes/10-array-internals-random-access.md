@@ -13,7 +13,7 @@
 * **Why 0-Based Index?:** Taaki `arr[0]` seedha `Base + 0` par mile (bina har baar `i - 1` subtract kiye).
 * **`boolean[]` Special Case:** CPU byte-addressable hai, isliye `boolean[]` mein har element **1 full Byte (8 bits)** leta hai (1 bit ke liye `BitSet` use hota hai).
 * **Safety:** Java har index access par runtime bounds check (`0 <= i < length`) karta hai $\rightarrow$ `ArrayIndexOutOfBoundsException` (C/C++ ki tarah memory corruption nahi).
-* **2D & `String[]` Memory:** 2D array = **Array of References** ($O(1)$ in 2 hops). **`String[]`** mein actual Strings nahi, sirf unke fixed-size **References** contiguous rehte hain; actual Strings alag Heap/Pool mein hoti hain.
+* **2D & `String[]` Memory:** 2D array = **Array of References** ($O(1)$ in 2 steps: `x = Base + 4*i`, then `x + DT_size*j`). **`String[]`** mein actual Strings nahi, sirf unke fixed-size **References** contiguous rehte hain; **JDK 9+** se `String` internally `char[]` ki jagah **`byte[]`** (Compact Strings) use karta hai!
 * **Performance & Traps:** Contiguous `int[]` **CPU Cache Locality** ki wajah se `LinkedList` aur `Integer[]` se 10x–20x fast hota hai. `new int[-5]` compile ho jaata hai, par runtime par **`NegativeArraySizeException`** throw karta hai!
 
 ---
@@ -32,19 +32,20 @@ Jab tum `int[] arr = new int[5];` chalate ho:
 
 Kisi bhi index `i` par seedha bina loop chalaye pahunchna **Random Access** kehlata hai.
 
-### Address Formula:
-$$\text{Address}(\text{arr}[i]) = \text{Base\_Address} + (i \times \text{Size\_of\_Element})$$
+### Address Formula (Exact Class Example):
+$$\text{Address}(\text{arr}[i]) = \text{Base\_Address} + (\text{DT\_size} \times i)$$
 
 ```text
-Base Address = 1000  (int size = 4 bytes)
+Base Address = 100  (int DT_size = 4 bytes)
 
-Index:     0        1        2        3        4
-        ┌────────┬────────┬────────┬────────┬────────┐
-Value:  │   10   │   20   │   30   │   40   │   50   │
-        └────────┴────────┴────────┴────────┴────────┘
-Addr:   1000     1004     1008     1012     1016
+Index:     0      1      2      3      4
+        ┌──────┬──────┬──────┬──────┬──────┐
+Value:  │  10  │  20  │  30  │  40  │  50  │
+        └──────┴──────┴──────┴──────┴──────┘
+Addr:   100    104    108    112    116    120
 ```
-* `arr[3]` chahiye? CPU seedha compute karta hai: `1000 + (3 × 4) = 1012` $\rightarrow$ **Direct Jump!**
+* `arr[3]` chahiye? CPU seedha compute karta hai: `100 + (4 × 3) = 112` $\rightarrow$ **Direct Jump (`40`)!**
+* `arr[4]` chahiye? `100 + (4 × 4) = 116` $\rightarrow$ **`50`!**
 * Chahe array mein **5 elements** hon ya **5 Crore**, CPU ko hamesha **sirf 1 multiplication + 1 addition** lagti hai $\rightarrow$ Time Complexity = **$O(1)$**!
 * **0-Based Indexing Kyun?** Taaki `arr[0]` par `Base + (0 × size) = Base` seedha mile (1-based hota to har access par extra `i - 1` subtract karna padta).
 
@@ -52,53 +53,69 @@ Addr:   1000     1004     1008     1012     1016
 
 ## 3. Special Case of `boolean[]` Array
 
-* Ek `boolean` logically sirf 1 bit (`true`/`false`) ki jaankari rakhta hai.
-* Lekin CPU memory ko **1 bit** par address nahi kar sakta — hardware **Byte-addressable** hota hai!
-* Isliye HotSpot JVM **`boolean[]` array mein har element ko 1 full Byte (8 bits)** deti hai, taaki `arr[i]` ka address `Base + (i × 1)` formula se $O(1)$ mein nikal sake! *(Agar sach mein 1-bit packing chahiye ho to Java ki `BitSet` class use hoti hai).*
+* **Official Java Docs:** `boolean` ka koi **fixed size** defined nahi hai (logically sirf `true`/`false` = 1 bit).
+* **HotSpot JVM (Oracle / OpenJDK):** Better CPU optimization ke liye **`boolean[]` mein har element ko 1 full Byte (8 bits)** deti hai — kyunki CPU byte-addressable hota hai, bit-addressable nahi! *(1-bit packing chahiye ho to `BitSet` class use hoti hai).*
+* **Class Example (`Base = 100`, `1B` per slot):** `arr[2] = 100 + (1 × 2) = 102`!
 
 ---
 
 ## 4. `ArrayIndexOutOfBoundsException` (Safety vs C/C++)
 
-* **C/C++ mein:** `arr[10]` (out of range) access karne par koi check nahi hota — garbage data milta hai ya silent memory corruption (security vulnerability!).
-* **Java mein:** Har `arr[i]` access par JVM automatic **Bounds Check** (`0 <= i < arr.length`) karti hai. Galat index par turant **`ArrayIndexOutOfBoundsException`** throw hota hai — crash se pehle safety!
+* **C/C++ mein:** `arr[100]` (out of range) access karne par koi check nahi hota — garbage data milta hai ya silent memory corruption (security vulnerability!).
+* **Java mein:** Har `arr[i]` access par JVM automatic **Bounds Check** karti hai:
+  ```java
+  if (index < 0 || index >= arr.length) { // ✅ '>=' zaroori hai ('>' nahi!)
+      throw new ArrayIndexOutOfBoundsException();
+  }
+  ```
+  * Example (`arr.length = 5`, Base = `100`): `arr[100]` ka calculated address `100 + (4 × 100) = 500` out of range hai (note: board typo `204` se confuse mat hona!). Valid indexes sirf **`0` se `4`** (`< arr.length`) hain!
 
 ---
 
-## 5. 2D Arrays in Memory & Random Access
+## 5. 2D Arrays in Memory & Random Access (`arr[i][j]` 2-Step Formula)
 
 * **C/C++:** Single contiguous block (**Row-Major** order: `Base + (i * cols + j) * size`).
-* **Java:** **Array of References!** Har row Heap mein ek alag 1D array object hai.
+* **Java:** **Array of Arrays (References)!** Har row Heap mein ek alag 1D array object hai (`Reference variable = 4B` with Compressed OOPs).
 
 ```text
-matrix ──▶ [ ref_row0 | ref_row1 ]   (Contiguous references)
-                │          │
-                ▼          ▼
-         [ 1, 2, 3 ]    [ 4, 5, 6 ]  (Alag-alag Heap blocks!)
+int[][] arr = new int[3][4];  (Outer Base = 100, Ref size = 4B)
+
+arr (Stack) ──▶ [ 200 | 300 | 400 ]     (Outer Array @ 100, 104, 108)
+                   │     │     │
+                   ▼     ▼     ▼
+        Row 0: [4,3,5,7] [1,10,6,3] [0,5,9,3]
+                @200       @300       @400
 ```
-* **`matrix[i][j]` Random Access ($O(1)$):**
-  1. `matrix[i]` se $i$-th row ka Base Address nikala ($O(1)$).
-  2. Us Base Address + `j × size` se element nikala ($O(1)$).  
-  Total = **$O(1)$** (bas 2 memory hops lagte hain!).
+
+### Exact 2-Step Formula for `arr[i][j]` ($O(1)$):
+1. **Step 1 (Row pointer `x`):** `x = Base_Addr + (4 × i)` *(yahan `4` = **reference size** hai!)*  
+   * Example (`arr[1][2]`, row 1 @ addr `200` in board upper diagram): `100 + (4 × 1) = 104` $\rightarrow$ slot `104` se inner row ka base address **`x`** milta hai.
+2. **Step 2 (Element inside row `x`):** `x + (DT_size × j)`  
+   * Example: `200 + (4 × 2) = 208` $\rightarrow$ value **`6`**!  
+Total = $O(1)$ + $O(1)$ = **$O(1)$** (bas 2 memory hops!).
 
 ---
 
-## 6. Array of Strings (`String[]`) vs `int[]` in Memory
+## 6. Array of Strings (`String[]`) & JDK 9 Compact Strings
 
-Alag-alag `String` alag-alag length ki ho sakti hain (`"Hi"` vs `"Antigravity"`). Fir fixed-size contiguous array mein kaise aati hain?
+Alag-alag `String` alag-alag length ki ho sakti hain (`"Aditya"`, `"Abhay"`, `"Rohit"`). Fir fixed-size contiguous array mein kaise aati hain?
 
-> **Key Secret:** `String[]` (ya koi bhi Object array) ke andar **actual Strings store nahi hotin — sirf unke fixed-size Memory References (4 ya 8 bytes ke pointers)** contiguous store hote hain!
+> **Key Secret:** `String[]` (ya koi bhi Object array) ke andar **actual Strings store nahi hotin — sirf unke fixed-size Memory References (4 bytes pointers)** contiguous store hote hain!
 
 ```text
-String[] names = {"Ram", "Devesh"};
+String[] names = {"Aditya", "Abhay", "Rohit"};   // Outer Base = 400 (4B refs)
 
-HEAP (Contiguous Array of References)        HEAP / String Pool (Objects)
-┌──────────┬──────────┐
-│  0x20A0  │  0x55F1  │ ───────────────────▶ "Devesh" (kisi aur address par)
-└────┬─────┴──────────┘
-     └─────────────────────────────────────▶ "Ram" (kisi aur address par)
+HEAP (Contiguous References @ 400, 404, 408)     HEAP / String Pool (Objects)
+┌─────┬─────┬─────┐
+│ 100 │ 200 │ 300 │ ───────────────────────────▶ "Rohit"  (@ 300)
+└──┬──┴──┬──┴─────┘
+   │     └─────────────────────────────────────▶ "Abhay"  (@ 200)
+   └───────────────────────────────────────────▶ "Aditya" (@ 100)
 ```
-Isiliye `names[1]` ka address bhi `Base + (1 × ref_size)` se **$O(1)$** mein mil jaata hai!
+* **`names[1]` Lookup:** `400 + (4 × 1) = 404` $\rightarrow$ slot `404` mein address **`200`** mila $\rightarrow$ jump to **`"Abhay"`** ($O(1)$)!
+
+> 🔥 **Bonus Interview Gem (JDK 9 Compact Strings — Board Note):**  
+> JDK 9 se pehle `String` internally **`char[]`** (2 bytes per character) store karta tha. **JDK 9+** mein Java ne ise **`byte[]`** (1 byte for ASCII/Latin-1 chars + 1 coder flag) mein badal diya — jisse memory usage lagbhag **50% kam** ho gayi!
 
 ---
 
