@@ -10,10 +10,10 @@
 
 * **Method:** Class ke andar likha function (`public static int add(int a, int b)`). **Parameters** = definition vars; **Arguments** = pass ki hui values. 4 types (Input/Return combinations).
 * **Method Overloading (Compile-Time Polymorphism):** Same method naam, par **parameters alag** (count, data type, ya order). *Sirf return type badalne se overloading ❌ nahi hoti!* `main()` overload ho sakta hai, par JVM `main(String[] args)` hi chalati hai.
-* **Chaining & Call Stack (LIFO):** Har call ke liye Stack par apna **Stack Frame** banta hai; method `return` karte hi caller wahin se resume hota hai.
-* **Recursion (2 Must-Have Parts):** **Base Case (Brake)** + **Recursive Case (Smaller `n - 1`)**.
-  * Print **before** call (`print; fun(n-1);`) $\rightarrow$ Descending (`3 2 1`).
-  * Print **after** call (`fun(n-1); print;`) $\rightarrow$ Ascending (`1 2 3` — return hote time!).
+* **Chaining & Call Stack (LIFO):** Har call ke liye Stack par apna **Stack Frame** banta hai (`main->A->B` prints `"Hello" -> "Hi" -> "Bye"`).
+* **Recursion (2 Must-Have Parts):** **Base Case (Brake)** + **Recursive Case (`n - 1`)**.
+  * `printNum(5)` after call $\rightarrow$ `1 2 3 4 5` (return hote time!); before call $\rightarrow$ `5 4 3 2 1`.
+  * **Fibonacci:** `fib(n) = fib(n - 1) + fib(n - 2)` ($O(2^N)$ naive tree — overlapping calls!).
 * **Top 4 Traps:**
   * Har recursive call ko **apna alag `n`** milta hai (overwrite nahi hota); `return` sirf 1 step upar caller par jaata hai.
   * **`fun(n--)`** likhne se purana `n` pass hota rehta hai $\rightarrow$ **`StackOverflowError`**! Hamesha `n - 1` likho.
@@ -85,6 +85,14 @@ Step 1: main() calls A()       Step 2: A() calls B()       Step 3: B() finishes 
 ```
 * Jab `B()` `return` karta hai, uska frame Stack se pop (delete) hota hai aur **`A()` wahin se resume hota hai jahan usne `B()` ko call kiya tha!**
 
+### Class PDF Example (`Hello` $\rightarrow$ `Hi` $\rightarrow$ `Bye`):
+```java
+public static void main(String[] args) { A(); System.out.println("Bye"); }
+static void A()                  { B(); System.out.println("Hi"); }
+static void B()                  { System.out.println("Hello"); }
+// Output Order (LIFO returning): Hello -> Hi -> Bye
+```
+
 ---
 
 ## 4. Recursion Deep-Dive (Sabse Important & Easy Way!)
@@ -137,6 +145,28 @@ static int fact(int n) {
 }
 ```
 * `fact(3)` $\rightarrow$ waits for `3 * fact(2)` $\rightarrow$ waits for `2 * fact(1)` $\rightarrow$ `fact(1)` returns `1` $\rightarrow$ `2 * 1 = 2` $\rightarrow$ `3 * 2 = 6`!
+
+#### Example 3: Fibonacci Series (`fib(5)` Recursion Tree — Class PDF!)
+```java
+static int fib(int n) {
+    if (n == 0 || n == 1) return 1; // Class convention: 1, 1, 2, 3, 5, 8...
+    int x = fib(n - 1);             // Pehle left branch poori finish hogi!
+    int y = fib(n - 2);             // Fir right branch chalegi!
+    return x + y;
+}
+```
+```text
+                    fib(5) = 8
+                  /            \
+            fib(4) = 5       fib(3) = 3
+            /        \        /       \
+       fib(3)=3   fib(2)=2  fib(2)=2  fib(1)=1
+       /      \    /    \    /    \
+   fib(2)=2 fib(1) f(1) f(0) f(1) f(0)
+```
+> 📌 **Interview Note (2 Important Points):**  
+> 1. Standard LeetCode/Interview Fibonacci **`0, 1, 1, 2, 3, 5...`** se start hoti hai (`if (n <= 1) return n;`). Interview mein hamesha base case confirm kar lena (`fib(0) = 0` ya `1`)!  
+> 2. Notice karo **`fib(2)` aur `fib(3)` baar-baar recalculate ho rahe hain** — isliye naive recursive `fib` ki Time Complexity **$O(2^N)$** (slow!) hoti hai. Aage **Dynamic Programming (Memoization)** isko $O(N)$ bana degi!
 
 ---
 
