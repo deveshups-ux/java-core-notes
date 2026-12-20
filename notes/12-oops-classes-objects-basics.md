@@ -24,10 +24,11 @@
 
 ## 1. Traditional (Procedural) vs Object-Oriented Programming (OOP)
 
-### Traditional / Procedural Approach (e.g., C) Mein Problem Kya Thi?
-* Pura code **functions aur global data** mein bikhra rehta tha.
-* Data aur uspar kaam karne wale functions alag-alag hote the $\rightarrow$ koi bhi function kisi bhi global data ko galti se badal sakta tha (**Zero Security / Tight Coupling**).
-* Bada software (jaise Banking ya E-commerce) manage karna mushkil ho jaata tha.
+### Traditional / Procedural Approach (e.g., C) Ki 4 Exact Problems (Class PDF!):
+1. **Too many independent variables:** Ek student ke liye `name`, `age`, `rollNo`, `college` alag-alag banane padte hain!
+2. **Hard to pass to functions:** `print(name, age, rollNo, college)` — har function ko saare 4 variables alag pass karne padte hain!
+3. **Repetition for every new entity:** Naye student ke liye `name2`, `age2`, `rollNo2`, `college2` naye set banane padte hain!
+4. **No authority over data:** Data aur functions alag hone se koi bhi kahin se bhi data corrupt kar sakta tha (**Zero Security / Tight Coupling**).
 
 ### OOPs Approach (Java):
 Real duniya ko code mein **Objects** ki tarah model karo — jahan **Data (State)** aur **Functions (Behaviour)** ek hi capsule (**Object**) ke andar band rehte hain!
@@ -45,12 +46,12 @@ Real duniya ko code mein **Objects** ki tarah model karo — jahan **Data (State
 1. **Characteristics / State (Instance Variables):** Object ke paas kya data hai? (e.g., `Car` $\rightarrow$ `brand`, `speed`).
 2. **Behaviours (Methods):** Object kya kaam kar sakta hai? (e.g., `Car` $\rightarrow$ `drive()`, `brake()`).
 
-* **Physical Objects:** `Car`, `Student`, `Phone` (jinhe chhoo sakte hain).
-* **Non-Physical Objects (Backend/Spring Boot mein sabse zyada!):** `BankAccount`, `Order`, `PaymentTransaction`, `UserSession` — dikhte nahi hain, par real business entities hain!
+* **Physical Objects:** `Student`, `Animal`, `Chair` (jinhe chhoo sakte hain).
+* **Digital / Non-Physical Objects (Backend/Spring Boot mein sabse zyada!):** `BankAccount`, `Location` (`lat`, `long`), `Order`, `PaymentTransaction`, `UserSession` — dikhte nahi hain, par real business entities hain!
 
 ### Naming Conventions:
-* **Class:** `PascalCase` (`BankAccount`, `UserOrder`)
-* **Variables & Methods:** `camelCase` (`accountBalance`, `withdrawMoney()`)
+* **Class:** `PascalCase` — capital letter se start (`Student`, `Human`, `Chair`, `BankAccount`)
+* **Variables (primitive & reference) & Methods:** `camelCase` (`firstName`, `lastName`, `firstNameOfStudent`, `markAttendance()`)
 
 ---
 
@@ -75,39 +76,45 @@ Is ek line mein **3 steps** hote hain:
 ```
 
 ### Compile Time vs Run Time (Quick Clarity):
-* **Compile Time (`javac`):** Syntax, Data Types, aur Reference variable types check hote hain. Abhi koi object RAM mein nahi bana!
-* **Run Time (`java`):** JVM `main()` chalati hai aur **`new`** keyword milne par **Heap mein asli objects** bante hain!
+* **Compile Time (`static` — `javac`):** Syntax, Data Types, aur Reference variable types check hote hain. Abhi koi object RAM mein nahi bana!
+* **Run Time (`dynamic` — `java`):** JVM `main()` chalati hai aur **`new`** keyword milne par **Heap mein dynamically asli objects** bante hain!
 
 ---
 
-## 4. Coding Class & Objects + Understanding the `Main` Class
+## 4. Coding Class & Objects + Understanding the `Main` Class (Exact Class PDF Example!)
 
 ```java
 // 1. Blueprint (User-defined Data Type)
-class Car {
-    // Characteristics (State)
-    String brand;
-    int speed;
+class Student {
+    // Characteristics / Data (State)
+    String name;
+    int age;
+    int rollNo;
+    String college;
 
     // Behaviour (Method)
-    void drive() {
-        System.out.println(brand + " is driving at " + speed + " km/h");
+    void markAttendance() {
+        System.out.println(name + " marked present (" + college + ")");
     }
 }
 
 // 2. Main Class (Program Entry Point)
 public class Main {
     public static void main(String[] args) {
-        Car c1 = new Car();   // Object 1
-        c1.brand = "Honda";
-        c1.speed = 80;
+        Student s1 = new Student();   // Object 1 (e.g., Heap addr 1001)
+        s1.name = "Aditya";
+        s1.age = 28;
+        s1.rollNo = 101;
+        s1.college = "IIT Guwahati";
 
-        Car c2 = new Car();   // Object 2 (Bilkul alag Heap memory!)
-        c2.brand = "BMW";
-        c2.speed = 140;
+        Student s2 = new Student();   // Object 2 (Bilkul alag Heap memory!)
+        s2.name = "Rohit";
+        s2.age = 28;
+        s2.rollNo = 102;
+        s2.college = "IIT Guwahati";
 
-        c1.drive(); // Honda is driving at 80 km/h
-        c2.drive(); // BMW is driving at 140 km/h
+        s1.markAttendance(); // Aditya marked present (IIT Guwahati)
+        s2.markAttendance(); // Rohit marked present (IIT Guwahati)
     }
 }
 ```
