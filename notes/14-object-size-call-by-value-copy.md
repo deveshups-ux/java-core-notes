@@ -42,9 +42,12 @@ Ek object RAM mein sirf apne variables ka total nahi hota. 64-bit HotSpot JVM (w
 2. **Instance Fields:** Har primitive apni size (`int`=4B, `long`=8B, `boolean`=1B) leta hai, aur koi nested object reference (jaise `String name`) sirf **4 Bytes (reference)** leta hai *(actual `String` Heap mein alag rehti hai)*.
 3. **Padding:** CPU efficiency ke liye har object ka final size **8 ke multiple** (`8, 16, 24, 32...`) mein round-up hota hai!
 
-### Quick Examples:
-* `class Empty {}` $\rightarrow$ `12B (Header) + 0B (Fields) + 4B (Padding)` = **16 Bytes**!
-* `class Student { int age; boolean active; }` $\rightarrow$ `12B + 4B + 1B = 17B` $\xrightarrow{\text{8-byte align}}$ **24 Bytes**!
+### Exact Class PDF Examples:
+* **`class Student { String name; int age; int rollNo; String college; }`**  
+  `12B (Header) + [4 + 4 + 4 + 4 = 16B Fields] = 28B` $\xrightarrow{\text{+4B Padding}}$ **`32 Bytes`**!
+* **`class Person { byte age; }`**  
+  `12B (Header) + 1B (byte age) = 13B` $\xrightarrow{\text{+3B Padding}}$ **`16 Bytes`**! *(8 ke multiple mein align hua).*
+* **`class Empty {}`** $\rightarrow$ `12B (Header) + 0B (Fields) + 4B (Padding)` = **`16 Bytes`**!
 
 ---
 
@@ -68,12 +71,25 @@ Ek object RAM mein sirf apne variables ka total nahi hota. 64-bit HotSpot JVM (w
 ```
 
 ```java
-static void update(Student s) {
-    s.name = "Amit";           // ✅ Original object ka field badal jayega
-    s = new Student("Rohit");  // ❌ Sirf local 's' badla; bahar wala s1 abhi bhi "Amit" hai!
+// Case 1: Primitives (addTen) -> Output: 4, 5  phir  4, 5 (UNCHANGED!)
+static void addTen(int x, int y) { x = x + 10; y = y + 10; }
+
+// Case 2: Object (Random) -> Output: 4, 5  phir  14, 15 (Fields changed!)
+class Random {
+    int x, y;
+    Random(int x, int y) { this.x = x; this.y = y; }
+    Random(Random r)     { this.x = r.x; this.y = r.y; } // Copy Constructor!
+}
+static void addTen(Random r) {
+    r.x = r.x + 10;            // ✅ Same Heap object mutated (4 -> 14, 5 -> 15)!
+    r = new Random(100, 200);  // ❌ Sirf local 'r' badla; bahar wala r1 unchanged!
 }
 ```
-* **Proof:** Agar Java Call-by-Reference hota, to `s = new Student("Rohit")` likhne par `main()` ka `s1` bhi `"Rohit"` ho jaata (aur `swap(a, b)` kaam kar jaata) — par aisa **nahi** hota! Kyunki `s` ko sirf `0x4A10` **value ki copy** mili thi!
+* **Class PDF Copy Demo (`r1`, `r2`, `r3`):**
+  * `Random r1 = new Random(4, 5);`
+  * `Random r2 = new Random(r1);` $\rightarrow$ **Alag Heap object** (`r2.x = 14` karne par `r1.x` `4` hi rehta hai — Deep Copy for primitives!).
+  * `Random r3 = r1;` $\rightarrow$ **Same Heap object** (`r3.x = 14` karne par **`r1.x` bhi `14`** ho jaata hai — Shallow / Reference Copy!).
+* **Proof:** Agar Java Call-by-Reference hota, to `r = new Random(100, 200)` likhne par `main()` ka `r1` bhi `(100, 200)` ho jaata (aur `swap(a, b)` kaam kar jaata) — par aisa **nahi** hota! Kyunki `r` ko sirf `0x4A10` **value ki copy** mili thi!
 
 ---
 
