@@ -1,195 +1,347 @@
-# 15. `static` & `final` Keywords, Static Blocks & `String[] args`
+# 14. Object Memory mein Kitna Leta Hai, Pass-by-Value aur Shallow vs Deep Copy
 
-> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
-> Is lecture mein Java ke 2 sabse powerful modifiers padhaye gaye hain — **`static`** (Class-level memory sharing, static methods, static blocks, aur `main()` static kyun hai) aur **`final`** (constants, un-overridable methods, un-inheritable classes), plus **`String[] args`**.  
-> **Tumhe kya karna hai:** `static` vs `instance` ka memory difference samjho, `final` object reference wala trap (bilkul JS `const` jaisa!) yaad rakho, aur `static final` constants likhna seekho.
-
----
-
-## ⚡ 1-Page Short Notes (Quick Revision)
-
-* **`static` Keyword:** **Class** ko belong karta hai, kisi ek Object ko nahi! Ek hi shared copy **Method Area / Metaspace** mein banti hai (memory bachti hai, e.g., `Student.collegeName`, object counter).
-* **Static Rules:**
-  * Static method bina object banaye `ClassName.method()` se call hota hai (jaise `Math.sqrt(16)`).
-  * Static method ke andar se **non-static fields/methods direct access ❌ nahi** ho sakte (`this` aur `super` ❌ invalid in static!).
-  * **Static Block (`static { ... }`):** Class load hote hi **sirf 1 baar, `main()` se bhi pehle** chalta hai!
-* **Why `main()` is `static`?** Taaki JVM bina class ka object banaye seedha `Main.main()` run kar sake.
-* **`final` Keyword (3 Uses):**
-  1. **`final` Variable:** Reassign ❌ nahi ho sakta (**Constant**). *Trap:* `final Student s = new Student();` mein `s = ...` ❌ fail hoga, par **`s.name = "Amit";` ✅ chal jayega!**
-  2. **`final` Method:** Child class override ❌ nahi kar sakti.
-  3. **`final` Class:** Inherit (`extends`) ❌ nahi ho sakti (e.g., `String`, `Math`).
-* **`static final`:** True Class Constant (`public static final double PI = 3.14;`, `UPPER_SNAKE_CASE`).
-* **`String[] args`:** Terminal se command-line inputs lene ka array (`java App arg1 arg2`). Agar kuch pass na karo to `args` `null` nahi, **empty array (`length == 0`)** hota hai!
+> **Bhai, pehle yeh sun:**
+> Is lecture mein 3 cheezein hain aur teeno ek doosre se judi hain:
+> 1. Object RAM mein **kitni jagah** leta hai?
+> 2. Object ko method mein bhejte hain toh **kya jaata hai**?
+> 3. Object ki **copy** banani ho toh kaise?
+>
+> Dusra aur teesra topic **interview ke favourite** hain. Jahan `⚠️ RUK, YAHAN GALTI HOTI HAI` dikhe, wahan ruk ke padhna.
 
 ---
 
-## 1. `static` Keyword (Variables, Methods & Memory Sharing)
+## 🗺️ Raasta (kahani ek line mein)
 
-Normal (instance) variables har object ke liye alag-alag Heap mein bante hain. Lekin agar 10,000 `Student` objects ka `collegeName` same hai, to 10,000 baar store karne se RAM barbaad hogi!
+```
+Lecture 12-13: object Heap mein bana, s1 us tak pahunchne ka remote hai
+        ↓
+Sawaal 1: yeh object Heap mein kitni jagah leta hai?     → Object Size
+        ↓
+Sawaal 2: remote (s1) ko method mein bhejo toh kya jaata? → Pass-by-Value
+        ↓
+Sawaal 3: object ki alag copy chahiye toh?                → Shallow vs Deep Copy
+```
 
-**Solution:** **`static`** lagao — ab poori class ke liye sirf **1 single shared copy** banegi:
+---
+
+## 1. Object RAM mein kitni jagah leta hai?
+
+Tumne socha hoga: `Student` mein 4 fields hain toh bas unka size. Par Java object ke saath **kuch extra** bhi rakhta hai.
+
+Ek object ke **3 hisse** hote hain (64-bit HotSpot JVM mein, jo normal laptop par chalta hai):
+
+```
+┌──────────────────────┬────────────────────┬───────────────────┐
+│ 1. Header (~12 B)    │ 2. Fields          │ 3. Padding        │
+│  - Mark Word (8 B)   │  int=4B, long=8B,  │  total ko 8 ke    │
+│  - Klass Ptr (4 B)   │  boolean=1B,       │  multiple tak     │
+│                      │  object ref = 4B   │  round up karo    │
+└──────────────────────┴────────────────────┴───────────────────┘
+```
+
+1. **Header (~12 bytes):** Java ka apna "ID card" har object par. Isme hashcode, GC ki info, lock, aur "yeh object kis class ka hai" ka pointer hota hai.
+2. **Fields:** Primitive apni size ka (`int`=4, `long`=8, `byte`=1, `boolean`=1). Koi bhi object variable (jaise `String name`) sirf **4 bytes ka reference** leta hai, kyunki asli `String` Heap mein alag jagah rehti hai.
+3. **Padding:** CPU ko memory 8-byte ke blocks mein pasand hai. Toh total size ko **8 ke multiple** (8, 16, 24, 32...) tak round up kiya jaata hai.
+
+### Teen examples (khud calculate karna seekho)
+
+**Example 1:**
+```java
+class Student { String name; int age; int rollNo; String college; }
+```
+`12 (header) + 4 (name ref) + 4 + 4 + 4 (college ref) = 28` → 8 ka multiple banane ke liye `+4` → **32 bytes**
+
+**Example 2:**
+```java
+class Person { byte age; }
+```
+`12 + 1 = 13` → `+3` padding → **16 bytes**
+
+**Example 3 (sabse mazedaar):**
+```java
+class Empty { }
+```
+`12 + 0 = 12` → `+4` padding → **16 bytes**. Khali class ka object bhi **0 byte nahi** hota.
+
+> ⚠️ **RUK, YAHAN GALTI HOTI HAI:**
+> 1. "Khali class ka size 0" nahi hota, kam se kam **16 bytes**.
+> 2. `String name` ka size "string ki lambai" nahi hota. Object ke andar sirf **4 bytes ka reference** hota hai. Asli String alag object hai Heap mein.
+> 3. Yeh numbers **64-bit HotSpot JVM** (compressed pointers on, jo default hai) ke liye hain. Alag JVM ya settings par thoda farak ho sakta hai. Interview mein bolna: *"approximately, 64-bit HotSpot ke hisaab se"*.
+
+**Ab sawaal aaya:** theek hai, object Heap mein hai aur `s1` uska remote hai. Ab agar yeh remote kisi method ko do toh kya hota hai?
+
+---
+
+## 2. Pass-by-Value: Java mein method ko kya jaata hai?
+
+Pehle do shabd samjho:
+
+| | Matlab |
+|---|---|
+| **Call by Value** | Variable ki **copy** method ko jaati hai. Method ke andar copy badalne se original nahi badalta. |
+| **Call by Reference** | Original variable ka **khud ka slot** share hota hai. Method ke andar variable ko kuch bhi assign karo, bahar wala bhi badal jaata hai (jaise C++ ka `&`). |
+
+> **Java mein hamesha, 100%, Call by Value hota hai. Kabhi Call by Reference nahi.**
+
+Yeh sunke confusion hota hai kyunki objects ke case mein kuch cheezein "bahar badli hui" dikhti hain. Ek-ek karke dekhte hain.
+
+### Case 1: Primitive (`int`)
 
 ```java
+static void addTen(int x, int y) {
+    x = x + 10;
+    y = y + 10;
+}
+
+public static void main(String[] args) {
+    int a = 4, b = 5;
+    addTen(a, b);
+    System.out.println(a + " " + b);   // 4 5  (change nahi hua)
+}
+```
+`x` aur `y` `a`, `b` ki **copy** hain. Copy badli, original safe.
+
+### Case 2: Object (yahan sab confuse hote hain)
+
+```java
+class Point {
+    int x, y;
+    Point(int x, int y) { this.x = x; this.y = y; }
+}
+
+static void change(Point p) {
+    p.x = p.x + 10;          // (1) field badla
+    p = new Point(100, 200); // (2) p ko naya object de diya
+}
+
+public static void main(String[] args) {
+    Point p1 = new Point(4, 5);
+    change(p1);
+    System.out.println(p1.x + " " + p1.y);   // 14 5
+}
+```
+
+**Output `14 5` kyun aaya? Stack-Heap picture dekho:**
+
+```
+Step 0: main mein p1 bana
+  STACK                          HEAP
+  p1 = 0x4A10  ───────────────▶  Point { x=4, y=5 }  (0x4A10)
+
+Step 1: change(p1) bulaya. p1 ke ADDRESS ki COPY p mein gayi
+  p1 = 0x4A10  ───────────────▶  Point { x=4, y=5 }
+  p  = 0x4A10  ───────────────▶  (wahi same object)
+
+Step 2: p.x = p.x + 10;   → p us address par gaya, object ka x badal diya
+  p1 = 0x4A10  ───────────────▶  Point { x=14, y=5 }   ✅ bahar bhi dikhega
+  p  = 0x4A10  ───────────────▶
+
+Step 3: p = new Point(100, 200);  → sirf p (copy) ko naya address mila
+  p1 = 0x4A10  ───────────────▶  Point { x=14, y=5 }   (p1 abhi bhi yahin)
+  p  = 0x99F0  ───────────────▶  Point { x=100, y=200 } (sirf method ke andar)
+```
+
+**Yaad rakhne ka formula:**
+
+| Method ke andar tum kya karte ho | Bahar dikhta hai? | Kyun? |
+|---|---|---|
+| `p.x = ...` (object ke **andar** ka field badla) | ✅ Haan | Dono remote (original aur copy) same object ko point kar rahe hain |
+| `p = new Point(...)` (**remote ko hi** kisi aur object par laga diya) | ❌ Nahi | Sirf copy badli, original remote wahin hai |
+
+Isko TV aur remote se samjho: tumne apne remote ki **photocopy** kisi dost ko di. Dost us photocopy se TV ka volume badhaye toh tumhe bhi TV mein badla dikhega (same TV hai). Par dost apni photocopy ko kisi aur TV par laga de toh tumhara remote ab bhi purani TV hi chalaega.
+
+### Proof ki Java Call by Reference nahi hai: swap trick
+
+Agar Java Call by Reference hota toh `swap` kaam karta:
+
+```java
+static void swap(Point a, Point b) {
+    Point temp = a;
+    a = b;
+    b = temp;
+}
+
+Point p1 = new Point(1, 1);
+Point p2 = new Point(2, 2);
+swap(p1, p2);
+System.out.println(p1.x + " " + p2.x);   // 1 2  (swap nahi hua!)
+```
+`a` aur `b` `p1`, `p2` ke addresses ki **copies** hain. Copies swap hui, `p1` aur `p2` apni jagah.
+
+> ⚠️ **RUK, YAHAN GALTI HOTI HAI (Interview ki sabse bhaari galti):**
+> "Method ke andar object ka field badla aur bahar dikha, toh Java objects ke liye Call by Reference hai."
+> **Galat!** Sahi jawab: *"Java hamesha pass-by-value hai. Objects ke case mein **reference ki value (address) ki copy** pass hoti hai."*
+> Test: Agar remote ko method ke andar reassign karne se bahar badal jaaye toh hi Call by Reference hota. Java mein nahi badalta.
+
+> ⚠️ **RUK, YAHAN GALTI HOTI HAI (swap):**
+> Java mein do object variables ko kisi helper method se swap nahi kar sakte. Swap karna ho toh main method ke andar hi temp variable se karo.
+
+### Lecture 12 se connect karo
+Lecture 12 mein `Car c2 = c1;` wala trap yaad hai? Wahan bhi sirf **address copy** hua tha. Method ko pass karna bhi bilkul wahi cheez hai: `change(p1)` karna ek tarah se `Point p = p1;` likhna hi hai.
+
+**Ab sawaal aaya:** agar mujhe method ke andar original object ko bacha ke rakhna hai, ya ek bilkul alag copy chahiye, toh kya karun? Yehi aata hai agle section mein.
+
+---
+
+## 3. Copy ke 3 tareeke: Reference, Shallow, Deep
+
+Pehle ek chhota setup. `Student` ke andar ek `Address` object bhi hai:
+
+```java
+class Address {
+    String city;
+    Address(String city) { this.city = city; }
+}
+
 class Student {
-    String name;                         // Instance: Har student ka alag
-    static String college = "RMLAU";     // Static: Sabhi students ke liye 1 shared copy
-    static int totalStudents = 0;
-
-    Student(String name) {
-        this.name = name;
-        totalStudents++;                 // Har naye object par shared counter +1!
-    }
-
-    static void showCount() {            // Static Method
-        System.out.println("Total: " + totalStudents);
-        // System.out.println(name);     // ❌ Compile Error! Static se non-static access nahi!
-    }
+    String name;
+    Address addr;
+    Student(String name, Address addr) { this.name = name; this.addr = addr; }
 }
 ```
 
-### Rules of `static` (Must Remember):
-1. Static members ko **`ClassName.member`** (`Student.showCount()`) se call karna best practice hai (object banana zaroori nahi).
-2. Static method ke paas **`this`** ya **`super`** reference **nahi** hota — isliye wo non-static variables/methods ko bina object reference ke call nahi kar sakta.
-3. Non-static (instance) methods ke andar se static variables/methods ko **aaram se call kar sakte hain**.
-
----
-
-## 2. Static Block (`static { ... }`) & Execution Order
-
-Static block class ke JVM mein load hote hi **automatically ek baar** chalta hai — **`main()` chalne se bhi pehle!**
-
-```java
-public class App {
-    static String dbUrl;
-
-    static {
-        dbUrl = "jdbc:postgresql://localhost:5432/kaido"; // Setup before main!
-        System.out.println("1. Static Block ran!");
-    }
-
-    public static void main(String[] args) {
-        System.out.println("2. Main ran! DB: " + dbUrl);
-    }
-}
-/* Output:
-1. Static Block ran!
-2. Main ran! DB: jdbc:postgresql://localhost:5432/kaido
-*/
+Memory mein `s1` aise dikhta hai:
 ```
-*(Order of execution agar class ka object bane: **Static Block** (once on class load) $\rightarrow$ **Instance Initializer Block** $\rightarrow$ **Constructor**).*
+ s1 ──▶ Student { name ──▶ "Ram",  addr ──▶ Address { city = "Ayodhya" } }
+```
+Dhyan do: `Student` ke andar `Address` poora nahi hai, sirf uska **remote** (reference) hai.
 
----
-
-## 3. Why `main()` Is `static`?
-
-* Program start hote waqt Heap mein **koi bhi object bana hi nahi hota**!
-* Agar `main()` non-static hota, to JVM ko pehle `new Main()` banana padta — par agar constructor mein parameters hote (`Main(int x)`), to JVM ko kya pata kya pass karna hai?
-* `static` hone se JVM bina kisi confusion ya object creation ke seedha **`Main.main(args)`** call kar leti hai!
-
----
-
-## 4. `final` Keyword & `static final` Constants
-
-`final` ka matlab hai **"Ab change/extend nahi ho sakta (Lock)"**:
-
-| `final` Kahan Lagaya? | Asli Asar | Example |
-| :--- | :--- | :--- |
-| **`final` Variable** | Value dubara reassign ❌ nahi ho sakti | `final int MAX = 100;` |
-| **`final` Method** | Subclass isse override ❌ nahi kar sakti | `final void verifyPayment() {}` |
-| **`final` Class** | Koi subclass isse `extends` ❌ nahi kar sakti | `public final class String {}` |
-
-### `static final` (Industry Standard Constants):
+### Tareeka 1: Reference Copy (`s2 = s1`)
 ```java
-public class Config {
-    public static final int MAX_RETRIES = 3;
-    public static final double TAX_RATE = 0.18;
+Student s2 = s1;
+```
+**Koi naya object nahi bana.** Ek TV, do remote. (Lecture 12 ka trap.)
+
+### Tareeka 2: Shallow Copy (upar-upar ki copy)
+Naya `Student` object banaya, par andar ke `Address` ka sirf **remote copy** kiya:
+
+```java
+Student shallowCopy() {
+    return new Student(this.name, this.addr);   // addr ka reference wahi
 }
 ```
-* `static` $\rightarrow$ Memory mein sirf 1 copy.
-* `final` $\rightarrow$ Koi change nahi kar sakta.
-* Naming convention: **`UPPER_SNAKE_CASE`**.
-
----
-
-## 5. Understanding `String[] args` Parameter
-
-Jab tum terminal se Java app chalate ho, to bahar se configuration/inputs bhej sakte ho:
-```bash
-javac CliTool.java
-java CliTool prod 8080
 ```
+ s1 ──▶ Student { name ──▶ "Ram", addr ─┐
+                                        ├──▶ Address { city = "Ayodhya" }   ← EK hi Address
+ s2 ──▶ Student { name ──▶ "Ram", addr ─┘
+```
+Ab agar:
 ```java
-public class CliTool {
-    public static void main(String[] args) {
-        System.out.println("Count: " + args.length); // 2
-        System.out.println("Env: " + args[0]);       // "prod"
-        System.out.println("Port: " + args[1]);      // "8080" (String format mein!)
-    }
+Student s2 = s1.shallowCopy();
+s2.addr.city = "Delhi";
+System.out.println(s1.addr.city);   // Delhi !!! (s1 ka bhi badal gaya)
+```
+**Kyun?** Dono Students ka `addr` remote **ek hi Address** par laga hai.
+
+### Tareeka 3: Deep Copy (poori, andar tak copy)
+Andar ka `Address` bhi **naya** banaya:
+
+```java
+Student deepCopy() {
+    return new Student(this.name, new Address(this.addr.city));   // naya Address
 }
 ```
-* Agar koi argument nahi bheja (`java CliTool`), to `args.length` **`0`** hota hai (`args` `null` **nahi** hota!).
-* Numbers pass karne par (`8080`) wo `"8080"` (`String`) ban ke aate hain — `Integer.parseInt(args[1])` se `int` mein convert karna padta hai.
-
----
-
-## 6. Developer Kahan Confuse Hote Hain? (Gatekeeper vs Runtime Traps)
-
-* **Gatekeeper (`javac`):** `final` reassignment, blank `final` initialization rules, aur `static` se non-static access ko compile time par rok deta hai.
-* **Runtime / Concept Trap:** `final` reference ka mutation, Static Method Hiding, aur empty `args` array behavior mein confusion hota hai.
-
-### ⚠️ Trap 1: `final` Object Reference Ka Matlab Object Immutable Nahi Hota! (Gatekeeper vs Mutation Trap)
-* **Kya hota hai:** Bilkul JS `const` ki tarah, `final` variable ke andar rakhi value (Heap **address**) ko lock karta hai — Heap object ke andar ke mutable fields ko nahi!
-* **Nateeja:** `s = new Student("Ali");` par Gatekeeper compile error dega, par **`s.name = "Shyam";` ✅ compile aur run dono ho jayega!**
-```java
-final Student s = new Student("Ram");
-s.name = "Shyam";          // ✅ VALID! Object ke andar ka data badal sakta hai!
-// s = new Student("Ali"); // ❌ Gatekeeper Error: final reference reassign nahi ho sakta!
 ```
-* **Fix:** Agar object ko poora immutable banana hai, to uske fields ko `private final` rakho aur setters mat do (jaise `String`).
+ s1 ──▶ Student { name ──▶ "Ram", addr ──▶ Address { city = "Ayodhya" } }
+ s2 ──▶ Student { name ──▶ "Ram", addr ──▶ Address { city = "Ayodhya" } }   ← alag Address
+```
+Ab `s2.addr.city = "Delhi";` karne par `s1.addr.city` `"Ayodhya"` hi rahega. Dono 100% independent.
 
-### ⚠️ Trap 2: Static Method Ko Override Kiya Ja Sakta Hai? (Compile-Time Hiding Trap)
-* **Kya hota hai:** Agar Child class mein Parent ke `static` method jaisa exact same `static` method likh do, to wo Overriding (Runtime Polymorphism) **nahi** hota — use **Method Hiding** kehte hain!
-* **Nateeja:** `Parent p = new Child(); p.staticMethod();` call karne par Child ka nahi, **Parent (Reference type)** ka static method chalega!
-* **Fix:** Runtime overriding sirf non-static instance methods par hoti hai, `static` methods par nahi.
+### Teeno ka comparison
 
-### ⚠️ Trap 3: Blank `final` Variable Kab Initialize Kar Sakte Hain? (Gatekeeper Trap)
-* **Kya hota hai:** Bina value diye chhoda gaya `final` variable (`final int id;`) life mein sirf **1 baar** set ho sakta hai.
-* **Nateeja:** Instance `final` ko **Constructor** mein set na karo ya `static final` ko Constructor mein set karne ki koshish karo, to Gatekeeper compile error de dega!
-* **Fix:** Instance blank `final` $\rightarrow$ **Constructor** mein set karo; `static final` $\rightarrow$ declaration par ya **`static { }`** block mein set karo.
+| Copy | Outer object naya? | Andar ka `Address` naya? | Risk |
+|---|---|---|---|
+| **Reference** (`s2 = s1`) | ❌ | ❌ | Kuch bhi badlo, dono mein dikhega |
+| **Shallow** | ✅ | ❌ (shared) | Andar ka object badlo toh dono mein dikhega |
+| **Deep** | ✅ | ✅ | Koi side-effect nahi |
 
-### ⚠️ Trap 4: Static Block Bina `main()` Ke Chal Sakta Hai? (Runtime Entry Trap)
-* **Kya hota hai:** Java 6 tak `static {}` bina `main()` ke chal jaata tha, par Java 7+ mein JVM program launch karte hi pehle `main` method dhundhti hai.
-* **Nateeja:** Gatekeeper compile to kar dega, par runtime par `Main method not found` error aayega aur `static {}` nahi chalega.
-* **Fix:** Program entry ke liye hamesha `public static void main(String[] args)` rakho.
+**Chhoti si baat:** `String` ko deep copy karne ki zaroorat nahi, kyunki String **immutable** hai (bana ke badal nahi sakte). `s2.name = "Amit"` karne par sirf `s2` ka remote naye String par jaata hai, `s1` ka `"Ram"` hi rehta hai. Problem sirf **mutable nested objects** (jaise `Address`, arrays, ArrayList) mein aati hai.
 
----
+### Tumhare JavaScript wale experience se connect
+JS mein `const b = {...a}` ya `Object.assign({}, a)` bhi **shallow copy** hi hai. Nested object tab bhi shared rehta hai. Wahi concept hai, bas Java mein yeh zyada saaf dikhta hai.
 
-## 7. Most Important Interview Questions (Interviewer Puche To Aise Bolna Hai)
+> ⚠️ **RUK, YAHAN GALTI HOTI HAI (`clone()`):**
+> Java ka `Object.clone()` by default **Shallow Copy** banata hai. Primitive fields copy hote hain, nested objects ka sirf reference. Isko Deep Copy mat samajhna.
+> Deep copy chahiye toh ya `clone()` ko override karke nested objects ko manually clone karo, ya (zyada aasaan) **Copy Constructor** likho (lecture 13 ka concept):
+> ```java
+> Student(Student other) {                          // deep copy constructor
+>     this.name = other.name;
+>     this.addr = new Address(other.addr.city);
+> }
+> Student s2 = new Student(s1);
+> ```
 
-### Q1. Why is `main` declared `static` in Java, and why can't static methods access instance variables directly?
-* **Interviewer ko aise answer dena hai:**  
-  > *"`main` is `static` so the JVM can invoke it directly to start the program without needing to instantiate the class first. Static methods belong to the class rather than any object—they have no `this` reference—so they cannot directly access instance variables or instance methods without an explicit object reference."*
-
----
-
-### Q2. Explain the `final` keyword across variables, methods, and classes.
-* **Interviewer ko aise answer dena hai:**  
-  > *"A `final` variable cannot be reassigned once initialized (making primitives constant, and locking object references to one instance). A `final` method cannot be overridden by subclasses, and a `final` class (like `String`) cannot be subclassed/inherited."*
-
----
-
-### Q3. If an object reference is marked `final`, can we still modify the object's fields?
-* **Interviewer ko aise answer dena hai:**  
-  > *"Yes, if the object itself is mutable. `final` only prevents reassigning the reference variable to a different object on the Heap—it does **not** make the referenced object immutable (unless the class itself is designed immutable like `String`)."*
+> ⚠️ **RUK, YAHAN GALTI HOTI HAI (arrays):**
+> `int[] b = a.clone();` primitives ke liye theek hai (independent copy). Par **object ke array** par `clone()` shallow hai: array naya, par andar ke objects wahi.
 
 ---
 
-### Q4. What is a `static` block and when does it execute?
-* **Interviewer ko aise answer dena hai:**  
-  > *"A `static` block is executed **exactly once** when the class is first loaded into memory by the ClassLoader—before `main()` or any constructors run. It is typically used to initialize complex `static` variables or load static resources."*
+## 4. Interview mein aise bolna
+
+**Q1. Java Pass-by-Value hai ya Pass-by-Reference?**
+> Java hamesha strictly pass-by-value hai. Primitives ki value ki copy jaati hai. Objects ke case mein reference (address) ki value ki copy jaati hai. Isliye method ke andar object ke fields badalna caller ko dikhta hai, par parameter ko reassign karna caller ke original reference ko nahi badalta.
+
+**Q2. `swap(a, b)` Java mein objects ke liye kyun kaam nahi karta?**
+> Kyunki `a` aur `b` caller ke references ki copies hain. Unko swap karne se sirf local copies swap hoti hain. Caller ke original references wahi objects ko point karte rehte hain.
+
+**Q3. Shallow Copy aur Deep Copy mein farak?**
+> Shallow copy mein naya outer object banta hai aur primitive fields copy hote hain, par nested mutable objects ka sirf reference copy hota hai, toh woh dono copies mein shared rehte hain. Deep copy mein nested objects ki bhi alag copies banti hain, toh dono ke beech koi shared mutable state nahi hoti.
+
+**Q4. Khali object JVM mein kitni memory leta hai?**
+> 64-bit HotSpot JVM (compressed OOPs ke saath) par 16 bytes: 12 bytes ka header (8 bytes mark word + 4 bytes klass pointer) aur 8-byte alignment ke liye 4 bytes padding.
+
+**Q5. `Object.clone()` shallow ya deep copy karta hai?**
+> By default field-by-field shallow copy. Primitives copy hote hain, nested object references shared rehte hain. Deep copy ke liye `clone()` override karna padta hai ya copy constructor use karna chahiye.
 
 ---
 
-### Q5. Can we override a `static` method in Java?
-* **Interviewer ko aise answer dena hai:**  
-  > *"No, `static` methods cannot be overridden because overriding relies on runtime polymorphism (dynamic dispatch based on the object), whereas static methods are resolved at compile-time based on the class/reference type. Redefining the same static method in a subclass is called **Method Hiding**."*
+## 5. Khud karke dekho (practice)
+
+**Q1. Size nikalo (64-bit, compressed OOPs):**
+```java
+class A { int x; long y; }
+class B { boolean flag; String s; }
+```
+
+**Q2. Output batao aur Stack-Heap diagram banao:**
+```java
+static void f(Point p) {
+    p.x = 50;
+    p = new Point(7, 7);
+    p.x = 99;
+}
+Point p1 = new Point(1, 2);
+f(p1);
+System.out.println(p1.x + " " + p1.y);
+```
+
+**Q3.** `int a = 5; modify(a);` mein `static void modify(int n) { n = 100; }` chalane ke baad `a` kitna hoga aur kyun?
+
+**Q4. Output batao:**
+```java
+Student s1 = new Student("Ram", new Address("Ayodhya"));
+Student s2 = s1.shallowCopy();
+s2.name = "Amit";
+s2.addr.city = "Delhi";
+System.out.println(s1.name + " " + s1.addr.city);
+```
+(Hint: `name` aur `addr` mein se kaunsa shared hai aur kaunsa nahi? String immutable hai.)
+
+**Q5.** Upar wale Q4 ko `deepCopy()` se chalaoge toh output kya aayega?
+
+**Q6.** "Java Call by Reference hai, kyunki object ke fields method ke andar badal jaate hain." Isko 2 line mein galat prove karo.
+
+---
+
+## ⚡ 1-Page Revision
+
+- **Object size** = Header (~12B) + Fields + Padding (total **8 ka multiple**). Object ref = 4B. **Khali object = 16B.**
+- Calculation: `Student {String, int, int, String}` = 12+16 = 28 → **32B**. `Person {byte}` = 13 → **16B**.
+- **Java hamesha Pass-by-Value.** Primitive → value ki copy. Object → **address ki copy**.
+- Method ke andar `p.field = ...` → **bahar dikhega**. `p = new ...` → **bahar nahi dikhega**.
+- `swap(a, b)` objects ke liye kaam nahi karta (copies swap hoti hain).
+- **Reference copy** `s2 = s1` → naya object nahi. **Shallow** → outer naya, nested shared. **Deep** → sab naya.
+- `String` immutable hai, uska deep copy zaroori nahi. Problem **mutable nested** (Address, array, ArrayList) mein.
+- `Object.clone()` = **shallow** by default. Deep ke liye **copy constructor**.
+- JS ka `{...obj}` bhi shallow copy hai.
+- **Agla topic (lecture 15):** `static`, `final` aur blocks. Wahan `static` ka asli matlab (lecture 11 ke notice board wala) puri tarah clear hoga.
