@@ -1,191 +1,382 @@
-# 12. Introduction to OOPs: Classes, Objects & Runtime Memory
+# 12. OOPs Ki Shuruaat: Class, Object, `new` aur Memory
 
-> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
-> Yahan se asli **OOPs (Object-Oriented Programming)** start hota hai — Traditional programming mein kya kami thi, **Class (Blueprint)** vs **Object (Real Instance)**, **`new`** keyword se Heap allocation, aur **`Main` class** ka role.  
-> **Tumhe kya karna hai:** Apne mind mein ek `Car` ya `BankAccount` class bana kar uske 2 alag objects (`c1`, `c2`) create karke run karo — aage ke saare topics (Constructors, `this`, Inheritance, Spring Boot Beans) isi par tikenge!
-
----
-
-## ⚡ 1-Page Short Notes (Quick Revision)
-
-* **Procedural vs OOP:** Procedural (C) mein data aur functions alag hone se security/scaling problem hoti thi; OOP mein **Data (State)** + **Functions (Behaviour)** ek **Object** ke andar band rehte hain.
-* **Class vs Object:**
-  * **Class:** Blueprint / **User-Defined Data Type** (actual object memory nahi leta). Naming: `PascalCase`.
-  * **Object:** Real runtime instance (Heap mein space leta hai). Physical (`Car`) + Non-Physical (`Order`, `BankAccount`).
-* **`Car c1 = new Car();` (3 Steps):** `Car c1` (Stack ref at Compile-Time) $\rightarrow$ `new` (Heap allocation at Run-Time with default `0`/`null`/`false`) $\rightarrow$ `Car()` (Constructor init + address assigned to `c1`).
-* **Compile-Time vs Run-Time:** `javac` syntax/types check karta hai; actual objects `java` run hone par **`new`** se Heap mein bante hain.
-* **`Main` Class & File Rule:** `Main` entry point hai (`main()`). Ek `.java` file mein multiple classes ho sakti hain, par **`public class` max 1** (exact same file name).
-* **Top 4 Traps:**
-  * `Car c1;` se object nahi banta (`new Car()` zaroori, warna **`NullPointerException`**!).
-  * `Car c2 = c1;` copy nahi banata — dono **same Heap object** ko control karte hain!
-  * Instance vars ko Heap par default values milti hain; local vars ko nahi miltin.
+> **Bhai, pehle yeh sun:**
+> Yahan se Java ka asli maza shuru hota hai. Jo bhi aage aayega (Constructors, `this`, Inheritance, Spring Boot ke Beans) sab isi lecture par khada hai. Isliye yeh aaram se, ek baar mein, dil se samajh lo.
+>
+> Jahan-jahan `⚠️ RUK, YAHAN GALTI HOTI HAI` likha dikhe, wahan ruk ke padhna. Wahi jagah hain jahan log atakte hain, aur main tumhe pehle hi bata raha hoon.
 
 ---
 
-## 1. Traditional (Procedural) vs Object-Oriented Programming (OOP)
+## 🗺️ Raasta (kahani ek line mein)
 
-### Traditional / Procedural Approach (e.g., C) Ki 4 Exact Problems (Class PDF!):
-1. **Too many independent variables:** Ek student ke liye `name`, `age`, `rollNo`, `college` alag-alag banane padte hain!
-2. **Hard to pass to functions:** `print(name, age, rollNo, college)` — har function ko saare 4 variables alag pass karne padte hain!
-3. **Repetition for every new entity:** Naye student ke liye `name2`, `age2`, `rollNo2`, `college2` naye set banane padte hain!
-4. **No authority over data:** Data aur functions alag hone se koi bhi kahin se bhi data corrupt kar sakta tha (**Zero Security / Tight Coupling**).
-
-### OOPs Approach (Java):
-Real duniya ko code mein **Objects** ki tarah model karo — jahan **Data (State)** aur **Functions (Behaviour)** ek hi capsule (**Object**) ke andar band rehte hain!
-
----
-
-## 2. Class vs Object (Blueprint vs Real Thing)
-
-| Concept | Real-World Analogy | Programming Meaning | Memory (RAM) |
-| :--- | :--- | :--- | :--- |
-| **Class** | Ghar ka Naksha (Blueprint) / Car Design | **User-Defined Data Type** (sirf template/structure batata hai) | Actual object memory **nahi** leta (sirf blueprint metadata Method Area mein load hota hai) |
-| **Object** | Asli bana hua Ghar / Asli Car (`BMW`, `Audi`) | Class ka **real instance**, jiski apni values hoti hain | **Heap Memory** mein real space leta hai jab `new` chalta hai |
-
-### Har Object Ke 2 Parts:
-1. **Characteristics / State (Instance Variables):** Object ke paas kya data hai? (e.g., `Car` $\rightarrow$ `brand`, `speed`).
-2. **Behaviours (Methods):** Object kya kaam kar sakta hai? (e.g., `Car` $\rightarrow$ `drive()`, `brake()`).
-
-* **Physical Objects:** `Student`, `Animal`, `Chair` (jinhe chhoo sakte hain).
-* **Digital / Non-Physical Objects (Backend/Spring Boot mein sabse zyada!):** `BankAccount`, `Location` (`lat`, `long`), `Order`, `PaymentTransaction`, `UserSession` — dikhte nahi hain, par real business entities hain!
-
-### Naming Conventions:
-* **Class:** `PascalCase` — capital letter se start (`Student`, `Human`, `Chair`, `BankAccount`)
-* **Variables (primitive & reference) & Methods:** `camelCase` (`firstName`, `lastName`, `firstNameOfStudent`, `markAttendance()`)
-
----
-
-## 3. Creating Objects (`new` Keyword) & Compile-Time vs Run-Time
-
-```java
-Car c1 = new Car();
 ```
-Is ek line mein **3 steps** hote hain:
-1. **`Car c1` (Declaration — Compile Time):** Compiler check karta hai ki `Car` naam ki class exist karti hai ya nahi. Stack par `c1` naam ka reference variable reserve hota hai.
-2. **`new` (Instantiation — Run Time):** Program chalte waqt JVM **Heap Memory** mein ek naya `Car` object banati hai (saare instance variables ko default values: `0`, `false`, `null` milti hain).
-3. **`Car()` (Constructor Call):** Object ko initialize karta hai aur uska **Heap Memory Address** `c1` (Stack) mein daal deta hai!
-
-```text
-       STACK                             HEAP
-  ┌─────────────┐              ┌───────────────────────────┐
-  │ c1 = 0x4A10 │ ───────────▶ │ Car Object                │
-  └─────────────┘              │  brand = null -> "Honda"  │
-                               │  speed = 0    -> 80       │
-                               │  drive()                  │
-                               └───────────────────────────┘
+Purane tareeke (C jaise) mein data bikhra tha, bahut dikkat thi
+        ↓
+Solution: data + kaam ko ek dabbe mein band karo  →  OBJECT
+        ↓
+Par har object ka dhancha pehle tay hona chahiye   →  CLASS (naksha)
+        ↓
+Naksha se asli cheez banane ka tareeka             →  new keyword
+        ↓
+Ban gaya toh RAM mein kahan rehta hai?             →  Stack vs Heap
+        ↓
+Do variable ek hi object ko pakad lein toh?        →  Reference / Aliasing
+        ↓
+Code mein poora likh ke dekhna                     →  Student + Main
 ```
 
-### Compile Time vs Run Time (Quick Clarity):
-* **Compile Time (`static` — `javac`):** Syntax, Data Types, aur Reference variable types check hote hain. Abhi koi object RAM mein nahi bana!
-* **Run Time (`dynamic` — `java`):** JVM `main()` chalati hai aur **`new`** keyword milne par **Heap mein dynamically asli objects** bante hain!
+---
+
+## 1. Pehle problem samjho: purane tareeke mein dikkat kya thi?
+
+Maan lo tumhe ek student ka data rakhna hai. C jaisi language mein tum aise likhte:
+
+```c
+name = "Aditya";
+age = 28;
+rollNo = 101;
+college = "IIT Guwahati";
+```
+
+Ab 4 dikkatein dekho, ek-ek karke:
+
+1. **Variables bahut ho jaate hain.** Ek student ke liye 4 alag variables.
+2. **Function ko dena mushkil.** `print(name, age, rollNo, college)`: har baar saare 4 pass karo.
+3. **Doosra student aaya toh?** `name2`, `age2`, `rollNo2`, `college2`. Phir 3rd ke liye `name3`... code gandh ho jaata hai.
+4. **Data ki koi suraksha nahi.** Data alag, functions alag. Koi bhi kahin se aake `age = -500` kar sakta hai, rokne wala koi nahi.
+
+**Solution (OOPs):** Student ka **data** (naam, age...) aur uska **kaam** (attendance lagana...) dono ko ek hi dabbe mein band kar do. Us dabbe ko kehte hain **Object**.
+
+Isko aise yaad rakho: *"Data + kaam = ek capsule."*
+
+**Ab sawaal aaya:** har student ka dabba banane ke liye har baar naye sire se likhoge? Nahi. Pehle ek **naksha** banate hain. Agle section mein.
 
 ---
 
-## 4. Coding Class & Objects + Understanding the `Main` Class (Exact Class PDF Example!)
+## 2. Class aur Object: Naksha aur Ghar
+
+| | Class | Object |
+|---|---|---|
+| **Real life** | Ghar ka **naksha** (blueprint) | Naksha se bana **asli ghar** |
+| **Matlab** | Batata hai kaisa dhancha hoga | Asli cheez jiski apni values hain |
+| **RAM mein** | Object ki jagah nahi leti | Heap memory mein jagah leta hai |
+| **Kitne?** | Ek hi naksha | Us naksha se jitne chaho utne ghar |
+
+Ek class ko aap **apna khud ka data type** bhi samajh sakte ho. `int` Java ne diya, `Student` tumne banaya.
+
+### Har object ke 2 hisse hote hain
+1. **State / Characteristics** (uske paas kya hai) → variables. Jaise `Car` ke paas `brand`, `speed`.
+2. **Behaviour** (woh kya kar sakta hai) → methods. Jaise `Car` kar sakti hai `drive()`, `brake()`.
+
+> Lecture 11 mein jo methods seekhe the, woh ab object ke "kaam" ban gaye. Isi tarah sab jud raha hai.
+
+### Object sirf dikhne wali cheezein nahi hote
+- **Physical:** `Student`, `Car`, `Chair`.
+- **Non-physical (real projects mein sabse zyada yahi hote hain):** `BankAccount`, `Order`, `Payment`, `UserSession`. Tumhare Razorpay wale billing project mein jo `Payment` model hai, woh bhi isi tarah ek object ka dhancha hai.
+
+### Naam kaise rakhein (naming rules)
+- **Class:** `PascalCase`, bade letter se shuru → `Student`, `BankAccount`.
+- **Variable aur method:** `camelCase`, chhote letter se shuru → `firstName`, `markAttendance()`.
+
+> ⚠️ **RUK, YAHAN GALTI HOTI HAI:** Java **case-sensitive** hai. `Student` aur `student` do alag naam hain. Class `Student` likhi aur neeche `student s1 = new student();` likh diya toh error aayega:
+> ```
+> error: cannot find symbol
+>   symbol:   class student
+> ```
+> Yaad rakho: class ka naam jaise banaya, waise hi likhna hai. Pichhli baar `demo` vs `Demo` wale error ki yehi jad thi.
+
+**Ab sawaal aaya:** naksha toh bana liya, ab us se asli ghar (object) banate kaise hain?
+
+---
+
+## 3. `new` keyword: naksha se ghar banane ka order
+
+Poora code dekho pehle, phir tod ke samjhata hoon:
 
 ```java
-// 1. Blueprint (User-defined Data Type)
+Student s1 = new Student();
+```
+
+Is **ek line mein 3 kaam** hote hain:
+
+| Step | Kaun sa hissa | Kya hota hai | Kab? |
+|---|---|---|---|
+| 1 | `Student s1` | Stack par `s1` naam ka **remote control** (reference) bana. Compiler bhi check karta hai ki `Student` class exist karti hai ya nahi | Compile time |
+| 2 | `new` | **Heap** mein asli Student object bana. Saare variables ko default value mili | Run time |
+| 3 | `Student()` | Constructor ne object ko initialize kiya, aur object ka address `s1` mein daal diya | Run time |
+
+**Picture dekho (yeh sabse zaroori hai):**
+
+```
+      STACK                            HEAP
+ ┌──────────────┐             ┌──────────────────────────┐
+ │ s1 = 0x4A10  │ ──────────▶ │ Student object           │
+ └──────────────┘             │   name    = null         │
+                              │   age     = 0            │
+                              │   rollNo  = 0            │
+                              │   college = null         │
+                              └──────────────────────────┘
+```
+
+**Dhyan se samjho:** `s1` khud object nahi hai. `s1` sirf ek **remote control** hai jisme object ka **address** likha hai. Asli object Heap mein hai.
+
+Ek TV aur uska remote socho. Remote ke bina TV chalana mushkil, par TV ke bina remote kuch nahi.
+
+### Default values (Heap mein object banne par)
+| Type | Default |
+|---|---|
+| `int`, `long`, `short`, `byte` | `0` |
+| `double`, `float` | `0.0` |
+| `boolean` | `false` |
+| `char` | `'\u0000'` (khali character) |
+| `String`, aur koi bhi object | `null` |
+
+### Compile time vs Run time (chhota sa clarity)
+- **Compile time (`javac`):** sirf check hota hai (syntax, types). Abhi koi object RAM mein bana hi nahi.
+- **Run time (`java`):** program chalta hai, `new` milte hi **tab** Heap mein asli object banta hai.
+
+> ⚠️ **RUK, YAHAN GALTI HOTI HAI:** `new` ke baad `()` lagana mat bhoolna. 
+> ```java
+> Student s1 = new Student;    // ❌ compile error
+> Student s1 = new Student();  // ✅
+> ```
+
+**Ab sawaal aaya:** remote bana, object bana. Agar remote bana ke object nahi banaya toh? Seedha trap par aate hain.
+
+---
+
+## 4. Ab poora code likh ke dekhte hain (Student + Main)
+
+```java
+// 1. Naksha (class)
 class Student {
-    // Characteristics / Data (State)
+    // State (data)
     String name;
     int age;
     int rollNo;
     String college;
 
-    // Behaviour (Method)
+    // Behaviour (kaam)
     void markAttendance() {
         System.out.println(name + " marked present (" + college + ")");
     }
 }
 
-// 2. Main Class (Program Entry Point)
+// 2. Entry point (yahan se program chalta hai)
 public class Main {
     public static void main(String[] args) {
-        Student s1 = new Student();   // Object 1 (e.g., Heap addr 1001)
+        Student s1 = new Student();      // object 1
         s1.name = "Aditya";
         s1.age = 28;
         s1.rollNo = 101;
         s1.college = "IIT Guwahati";
 
-        Student s2 = new Student();   // Object 2 (Bilkul alag Heap memory!)
+        Student s2 = new Student();      // object 2 (bilkul alag Heap jagah)
         s2.name = "Rohit";
         s2.age = 28;
         s2.rollNo = 102;
         s2.college = "IIT Guwahati";
 
-        s1.markAttendance(); // Aditya marked present (IIT Guwahati)
-        s2.markAttendance(); // Rohit marked present (IIT Guwahati)
+        s1.markAttendance();   // Aditya marked present (IIT Guwahati)
+        s2.markAttendance();   // Rohit marked present (IIT Guwahati)
     }
 }
 ```
-* **`Main` class kya karti hai?** Ye sirf execution start karne ka **Entry Point** hai (`public static void main`), jo doosri classes ke objects bana kar unhe chalati hai!
-* **File Rule:** Ek `.java` file mein multiple classes likh sakte hain (`Car` aur `Main`), par **`public class` sirf ek** ho sakti hai — aur file ka naam exact usi par (`Main.java`) hona chahiye!
+
+**Is code ko line by line aise padho:**
+- `s1.name = "Aditya";` → "s1 ke object ke andar ka `name`" (yeh `.` dot ka matlab hai).
+- `s1.markAttendance();` → "s1 ke object par `markAttendance` method chalao". Method `s1` ka naam use karega.
+- `s2.markAttendance();` → yahi method, par `s2` ka data. Isliye alag output aaya.
+
+**Dhyan do:** `s1` aur `s2` dono alag-alag objects hain. `s1.name` badalne se `s2.name` par koi asar nahi.
+
+### `Main` class ka kaam kya hai?
+Sirf program ka **Entry Point** (`public static void main`). Woh doosri classes ke objects banati hai aur unko chalati hai.
+
+> ⚠️ **RUK, YAHAN GALTI HOTI HAI (File ka rule):**
+> - Ek `.java` file mein **kitni bhi classes** likh sakte ho (side-by-side, ek ke andar ek nahi).
+> - Par **`public class` sirf ek** ho sakti hai, aur **file ka naam bilkul usi ka** hona chahiye.
+> - Upar wale code mein `public class Main` hai, toh file ka naam **`Main.java`**. Chalane ke liye:
+>   ```
+>   javac Main.java
+>   java Main
+>   ```
+> - Agar `Student` ke aage bhi `public` laga diya aur file `Main.java` hai:
+>   ```
+>   error: class Student is public, should be declared in a file named Student.java
+>   ```
+>   **Fix:** `Student` se `public` hata do, ya usko apni alag file `Student.java` mein rakho (professional tareeka yehi hai).
+
+> ⚠️ **RUK, YAHAN GALTI HOTI HAI (lecture 11 se connect):** Method ko class ke naam se bulane ki galti.
+> ```java
+> Student.markAttendance();   // ❌ 
+> s1.markAttendance();        // ✅ object se bulao
+> ```
+> `markAttendance()` static nahi hai, toh usko **object chahiye**. Error aayega:
+> ```
+> non-static method markAttendance() cannot be referenced from a static context
+> ```
+> Wahi notice board vs ID card wali baat: ID card ke liye student (object) chahiye.
 
 ---
 
-## 5. Developer Kahan Confuse Hote Hain? (Gatekeeper vs Runtime Traps)
+## 5. Trap Zone: yahan 90% beginners phaste hain
 
-* **Gatekeeper (`javac`):** File ke andar `public class` rules aur uninitialized local reference variables ko rok deta hai.
-* **Runtime Trap:** `null` object access aur reference aliasing (`c2 = c1`) runtime par crash ya silent data corruption laate hain.
+### ⚠️ Trap 1: `Student s1;` likhne se object ban gaya? **Nahi!**
 
-### ⚠️ Trap 1: `Car c1;` Likhne Se Object Ban Jaata Hai? (Gatekeeper / Runtime Trap)
-* **Kya hota hai:** `Car c1;` sirf Stack par ek **khali remote control** banata hai — Heap mein koi `Car` object allocate nahi hota!
-* **Nateeja:** Local variable ho to Gatekeeper `might not have been initialized` error dega; agar `c1 = null;` hai to Gatekeeper pass kar dega aur runtime par `c1.brand` access karne par **`NullPointerException`** crash aayega!
 ```java
-Car c1 = null;
-// c1.brand = "Honda"; // ❌ Runtime Crash: NullPointerException!
-Car c2 = new Car();    // ✅ 'new' Heap par asli object banata hai
+Student s1;     // sirf khali remote control, TV (object) hai hi nahi
 ```
-* **Fix:** Object use karne se pehle hamesha `new ClassName()` se instantiate karo.
+Yeh sirf Stack par ek remote bana, Heap mein koi Student bana hi nahi.
 
-### ⚠️ Trap 2: `Car c2 = c1;` — Naya Object Nahi Banta! (Runtime Aliasing Trap)
-* **Kya hota hai:** `Car c2 = c1;` likhne par Heap mein naya object nahi banta — sirf `c1` ka **Heap address** `c2` mein copy hota hai (1 TV ke 2 remotes!).
-* **Nateeja:** `c2.speed = 200;` karne par `c1.speed` bhi silently **`200`** ho jaata hai!
+**Case A:** local variable hai aur bina object banaye use kiya:
 ```java
-Car c2 = c1; // ❌ Same Heap object shared!
-c2.speed = 200;
-System.out.println(c1.speed); // Output: 200 !!
+Student s1;
+s1.name = "Aditya";
+// error: variable s1 might not have been initialized
 ```
-* **Fix:** Alag object chahiye to **`new Car()`** dobara chalao (ya Copy Constructor likho).
+Compiler pehle hi pakad leta hai.
 
-### ⚠️ Trap 3: Instance Variable vs Local Variable Default Value (Gatekeeper Trap)
-* **Kya hota hai:** `new Car()` chalne par Heap object ke **Instance Variables** ko Java automatically defaults (`0`, `false`, `null`) deti hai, lekin Stack par bane **Local Variables** ko nahi!
-* **Nateeja:** `Car` ka `c1.speed` bina value diye `0` print karta hai, jabki `main()` ke andar `int x; println(x);` par Gatekeeper compile error de deta hai.
-* **Fix:** Method ke andar har local variable ko use se pehle explicit value do.
+**Case B (zyada khatarnak):** tumne `null` likh diya:
+```java
+Student s1 = null;
+s1.name = "Aditya";
+```
+Compiler chup rahega, par **program chalte waqt crash:**
+```
+Exception in thread "main" java.lang.NullPointerException:
+  Cannot assign field "name" because "s1" is null
+```
+Matlab: "remote hai par kisi TV se juda nahi, button dabaoge kahan?"
 
-### ⚠️ Trap 4: Ek Hi `.java` File Mein Do `public class` Likhna (Gatekeeper Trap)
-* **Kya hota hai:** Java rule ke hisaab se ek source file mein max ek top-level `public class` ho sakti hai aur file ka naam usi par hona chahiye.
-* **Nateeja:** Gatekeeper compile error dega (`class Car is public, should be declared in a file named Car.java`).
-* **Fix:** File mein sirf `Main` ko `public class` rakho (baaki `class Car` bina `public` ke), ya best practice: har class ko apni alag `.java` file mein rakho!
+**Fix:** use karne se pehle hamesha `new Student()` karo.
+```java
+Student s1 = new Student();   // ✅
+```
 
----
-
-## 6. Most Important Interview Questions (Interviewer Puche To Aise Bolna Hai)
-
-### Q1. What is the difference between a Class and an Object in Java?
-* **Interviewer ko aise answer dena hai:**  
-  > *"A **Class** is a logical blueprint or user-defined data type that defines the properties (state) and methods (behaviour) an object will have—it does not allocate object memory itself. An **Object** is a real runtime instance of a class created using the `new` keyword, which gets its own memory allocation on the **Heap**."*
-
----
-
-### Q2. Why did OOP replace Procedural Programming for large applications?
-* **Interviewer ko aise answer dena hai:**  
-  > *"In procedural programming, data and functions are separated, making global data vulnerable to accidental modification and hard to scale. OOP bundles data and methods together into objects, enabling **Encapsulation (data security), Modularity, Reusability, and easier maintenance** for large enterprise systems."*
+> `NullPointerException` Java ka sabse common runtime error hai. Jab bhi dikhe, sochna: *"kaunsa remote hai jisme object nahi juda?"*
 
 ---
 
-### Q3. What happens in memory when you execute `Car c = new Car();`?
-* **Interviewer ko aise answer dena hai:**  
-  > *"First, the reference variable `c` is created on the **Stack**. Then at runtime, the `new` keyword allocates memory for the `Car` object on the **Heap** and initializes its instance fields to default values. Finally, the constructor `Car()` runs and the Heap memory reference is assigned to `c` on the Stack."*
+### ⚠️ Trap 2: `Student s2 = s1;` se nayi copy NAHI banti
+
+Yeh sabse badi galti hai. Dekho:
+
+```java
+Student s1 = new Student();
+s1.age = 20;
+
+Student s2 = s1;       // ❌ naya object nahi bana!
+s2.age = 99;
+
+System.out.println(s1.age);   // 99 !!! (20 nahi)
+```
+
+**Kyun?** `Student s2 = s1;` mein sirf **address copy** hua. Dekho:
+
+```
+      STACK                      HEAP
+ ┌──────────────┐        ┌───────────────────┐
+ │ s1 = 0x4A10  │ ─────▶ │ Student (age = 99)│
+ ├──────────────┤  ┌───▶ └───────────────────┘
+ │ s2 = 0x4A10  │ ─┘
+ └──────────────┘
+```
+
+Ek hi TV ke **do remote**. Ek remote se volume badhaya toh dono ko dikhega.
+
+**Fix:** alag object chahiye toh `new Student()` dobara chalao (ya aage Copy Constructor seekhoge).
 
 ---
 
-### Q4. Can a single `.java` file have multiple classes, and can more than one be `public`?
-* **Interviewer ko aise answer dena hai:**  
-  > *"Yes, a single `.java` file can contain multiple classes, and compiling it generates a separate `.class` file for each class. However, **at most one top-level class can be `public`**, and the source file name must exactly match that `public` class's name."*
+### ⚠️ Trap 3: Local variable ko default value nahi milti
+
+Object ke andar ke variables (jaise `age`) ko Java khud default value deta hai. Par method ke andar likhe **local variable** ko nahi.
+
+```java
+public static void main(String[] args) {
+    Student s1 = new Student();
+    System.out.println(s1.age);   // ✅ 0 (object ka variable, default mila)
+
+    int x;
+    System.out.println(x);        // ❌ error: variable x might not have been initialized
+}
+```
+
+**Fix:** local variable ko use se pehle value do: `int x = 0;`.
 
 ---
 
-### Q5. What is the difference between Compile-Time and Run-Time in Java?
-* **Interviewer ko aise answer dena hai:**  
-  > *"**Compile-Time** is when `javac` checks syntax, type compatibility, and method signatures to produce `.class` bytecode. **Run-Time** is when the JVM executes that bytecode, dynamically allocating objects on the Heap with `new`, calling methods on the Stack, and managing memory with the Garbage Collector."*
+### ⚠️ Trap 4: Dono `s1` aur `s2` ko `null` kar do toh object kahan gaya?
+
+```java
+Student s1 = new Student();
+s1 = null;    // ab koi remote is object se juda nahi
+```
+Ab us object tak koi pahunch nahi sakta. Java ka **Garbage Collector** use kuch der baad khud saaf kar deta hai. Tumhe `delete` jaisa kuch likhna nahi padta (C++ ki tarah).
+
+---
+
+## 6. Interview mein aise bolna
+
+**Q1. Class aur Object mein farak?**
+> Class ek logical blueprint ya user-defined data type hai jo state aur behaviour define karta hai, aur khud object ki memory allocate nahi karta. Object class ka runtime instance hota hai jo `new` keyword se banta hai aur Heap memory leta hai.
+
+**Q2. OOP ne Procedural ko kyun replace kiya?**
+> Procedural mein data aur functions alag hote hain, jisse data aasaani se corrupt ho sakta hai aur code scale karna mushkil hota hai. OOP data aur methods ko ek object mein bundle karta hai, jisse encapsulation, modularity, reusability aur maintenance aasaan hota hai.
+
+**Q3. `Car c = new Car();` par memory mein kya hota hai?**
+> Pehle reference variable `c` Stack par banta hai. Run time par `new` Heap mein Car object allocate karta hai aur fields ko default values deta hai. Phir constructor chalta hai aur Heap address `c` mein assign ho jaata hai.
+
+**Q4. Kya ek `.java` file mein multiple classes ho sakti hain? Kitni `public`?**
+> Haan, multiple classes ho sakti hain aur har class ke liye alag `.class` file banti hai. Par ek top-level `public` class hi ho sakti hai, aur file ka naam usi ke naam par hona chahiye.
+
+**Q5. Compile time aur Run time mein farak?**
+> Compile time par `javac` syntax aur types check karke bytecode banata hai. Run time par JVM bytecode chalata hai, `new` se Heap mein objects banata hai, methods Stack par chalte hain, aur Garbage Collector memory saaf karta hai.
+
+---
+
+## 7. Khud karke dekho (practice)
+
+**Q1.** `Car` class banao: `brand` (String), `speed` (int), aur `drive()` method jo `brand + " is driving at " + speed` print kare. `Main` mein 2 alag Car objects banao.
+
+**Q2. Output kya aayega, aur kyun?**
+```java
+Car c1 = new Car();
+c1.speed = 50;
+Car c2 = c1;
+c2.speed = 120;
+System.out.println(c1.speed);
+```
+
+**Q3.** Yeh code kaunsa error dega? Compile time ya Run time?
+```java
+Car c = null;
+c.speed = 10;
+```
+
+**Q4.** Yeh error kyun aaya aur kaise theek karoge?
+```
+error: class Car is public, should be declared in a file named Car.java
+```
+(File ka naam `Main.java` hai aur dono classes `public` hain.)
+
+**Q5.** `Car c; c.drive();` yeh kyun nahi chalega? Do line mein likho.
+
+---
+
+## ⚡ 1-Page Revision
+
+- **Problem:** data bikhra tha → **Solution:** data + kaam ek **Object** mein.
+- **Class** = naksha (data type), **Object** = asli ghar (Heap mein).
+- **Object ke 2 hisse:** State (variables) + Behaviour (methods).
+- `Student s1 = new Student();` → `s1` Stack ka **remote**, `new` Heap mein **TV** banata hai, `()` constructor chalata hai.
+- **Default values:** `0`, `0.0`, `false`, `null` (sirf object ke andar ke variables ko).
+- **Naming:** Class `PascalCase`, variable/method `camelCase`. Java case-sensitive hai.
+- **File rule:** ek `public class`, file ka naam usi ke jaisa, `java` se wohi chalao jisme `main` hai.
+- **Traps:**
+  1. `Student s1;` ≠ object. `null` par use → `NullPointerException`.
+  2. `s2 = s1` ≠ copy. Dono ek hi object ke remote.
+  3. Local variable ko default value nahi milti.
+  4. Method ko class ke naam se nahi, **object se** bulao (non-static ho toh).
+- **Agla topic:** Constructors. Abhi hum `s1.name = ...` karke ek-ek value daal rahe hain. Constructor se object banate hi values bhar sakte hain.
