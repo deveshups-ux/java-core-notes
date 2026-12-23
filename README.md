@@ -4,7 +4,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 
 ---
 
-## Daily 3-Minute Sprint (`daily-revision/`)
+## Daily 3-Minute Sprint revision (`daily-revision/`)
 
 | Range | Sheet | Purpose | Link |
 | :-: | :--- | :--- | :--- |
