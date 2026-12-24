@@ -1,6 +1,6 @@
-# Daily 3-Minute Sprint: Core Java (Lectures 01–10)
+# Daily 3-Minute Sprint: Core Java (Lectures 01–15)
 
-> **Bhai, kaise use karna hai:** Roz 3 minute, upar se neeche ek baar padh lo. Yeh ek **kahani** hai: code likha → compile hua → RAM mein chala → data bana → decisions liye → loops chale → arrays mein data rakha. Har part pichhle se jud ke aata hai.
+> **Bhai, kaise use karna hai:** Roz 3 minute, upar se neeche ek baar padh lo. Yeh ek **kahani** hai: code likha → compile hua → RAM mein chala → data bana → decisions liye → loops chale → arrays bane → methods aur recursion chale → OOPs ke objects bane → constructors aur pass-by-value samjhe → `static`/`final` se control liya. Har part pichhle se jud ke aata hai.
 >
 > `⚠️` = jahan galti hoti hai. Wahan ruk ke padhna.
 
@@ -8,14 +8,15 @@
 
 ## 🗺️ Poori kahani ek picture mein
 
-```
+```text
 [.java] ──javac──▶ [.class bytecode] ──java──▶ JVM (Interpreter + JIT + GC)
                                                       │
-                  ┌───────────────────────────────────┴─────────────────────┐
-                  ▼                                                         ▼
-          STACK (tez, har thread ka)                                 HEAP (shared, GC saaf karta hai)
-          • local variables (default value NAHI)                    • objects aur arrays
-          • reference (0x4A..) ───────────────────────────────────▶ • int[3] = [10|20|30]
+         ┌────────────────────────────────────────────┼─────────────────────────────────┐
+         ▼                                            ▼                                 ▼
+  STACK (tez, har thread ka)               HEAP (shared, GC saaf karta hai)     METASPACE (class-level)
+  • local vars (default NAHI)              • arrays: int[3] = [10|20|30]        • static variables (1 copy)
+  • LIFO call frames (recursion)           • objects: Empty = 16B               • static {} block (1 baar)
+  • ref (0x4A..) ─────────────────────────▶  (12B Header + Fields + Padding)
 ```
 
 ---
@@ -75,7 +76,7 @@ Backend mein (Razorpay jaise): **`BigDecimal("0.1")`** (String wala constructor)
 - **Promotion rule:** Calculation mein `byte`, `short`, `char` pehle **`int`** ban jaate hain.
 
 > ⚠️ **Galtiyan (yeh interview mein khoob poochhe jaate hain):**
-> 1. `byte c = a + b;` ❌ (a+b `int` ban gaya). 
+> 1. `byte c = a + b;` ❌ (a+b `int` ban gaya).
 > 2. `b = b + 1;` ❌ lekin **`b += 1;` ✅** (compound operator khud cast kar deta hai).
 > 3. `double d = 5 / 2;` → **`2.0`** (pehle int division hua). Sahi: `5.0 / 2` → `2.5`.
 
@@ -140,10 +141,92 @@ Backend mein (Razorpay jaise): **`BigDecimal("0.1")`** (String wala constructor)
 
 ---
 
-## ⚡ 10-Second Recall (aankh band karke bolo)
+## L11: Methods, Overloading & Recursion
+
+**Kahani:** Saara code `main()` mein bharoge toh mess ho jaayega. Kaam ko chhote tukdon mein todna → **Methods**. Aur jab method khud ko hi bula le → **Recursion**.
+
+- **Overloading (Compile-Time Polymorphism):** Same naam, **different parameters** (count, type, ya order). *Sirf return type badalne se overloading ❌ nahi hoti!* `main()` overload ho sakta hai, par JVM `main(String[] args)` hi chalati hai.
+- **Recursion ke 2 must-have rules:** **Base Case (brake)** + **Recursive Step (`n - 1`)**.
+  - Har call ko Stack par apna alag `n` milta hai; `return` sirf **1 frame upar** caller par jaata hai.
+  - `print` call se **pehle** → `3 2 1` | `print` call ke **baad** → `1 2 3`.
+
+> ⚠️ **Galtiyan:**
+> 1. **`fun(n--)`** purana `n` hi pass kar deta hai → **`StackOverflowError`**. Hamesha `fun(n - 1)` likho.
+> 2. `show(5, 5)` par agar `(int, double)` aur `(double, int)` dono hain → **Ambiguity Compile Error**.
+> 3. `main()` (static) se non-static method direct call ❌ nahi hota (object banana padta hai).
+
+---
+
+## L12: OOPs Intro, Classes, Objects & 16B Size
+
+**Kahani:** Real world mein har cheez (Student, Car, BankAccount) ka apna data aur kaam hota hai. Usse code mein dikhane ke liye **Class** = naksha (blueprint), aur **Object** (`new`) = asli cheez Heap mein.
+
+- **`Car c1 = new Car();` ke 3 steps:** `Car c1` (Stack par remote/reference) → `new` (Heap mein jagah + defaults `0`/`null`/`false`) → `Car()` (Constructor init + address `c1` ko).
+- **Object Size (64-bit JVM):** `12B Header + Fields + Padding (8B align)`. **Empty class bhi 16 Bytes** leti hai (`0B` nahi!).
+
+> ⚠️ **Galtiyan:**
+> 1. Sirf `Car c1;` likhne se object nahi banta — use karne par **`NullPointerException`**.
+> 2. **`Car c2 = c1;` copy nahi hai** — 2 remotes, 1 hi TV (same Heap object).
+> 3. 1 `.java` file mein maximum **1 `public class`** ho sakti hai (aur file ka naam wahi).
+
+---
+
+## L13: Constructors, `this` & `this(...)` Chaining
+
+**Kahani:** Object bante hi usko valid values dena zaroori hai (`name`, `rollNo`). Yeh kaam **Constructor** karta hai — object janam lete hi apne aap chalta hai.
+
+- **Rules:** Naam exact class jaisa, **koi return type nahi (`void` bhi nahi!)**, `static`/`final`/`abstract` ❌, aur `obj.Car()` se manual call ❌. (`private` constructor = bahar se `new` band, Singleton pattern).
+- **`this` ke 2 kaam:** `this.name = name` (shadowing hatata hai) aur `this(...)` (same class ke doosre constructor ko **Line 1** par call karta hai).
+
+> ⚠️ **Galtiyan:**
+> 1. Parameterized constructor likhte hi **compiler apna default `Car()` dena band kar deta hai** (`new Car()` ❌ fail).
+> 2. `public void Car()` likh diya toh woh constructor nahi, **normal method** ban jaata hai (silent bug!).
+> 3. Cyclic chaining (`A -> B -> A`) → Compile Error (`recursive constructor invocation`).
+
+---
+
+## L14: Pass-by-Value & Shallow vs Deep Copy
+
+**Kahani:** Method ko object bheja toh bahar original badlega ya nahi? Java ka ek hi pakka rule hai: **100% Pass-by-Value**.
+
+- Primitive bheja → **value ki copy**. Object bheja → **Heap address (`0x4A10`) ki copy**.
+  - `s.name = "Amit";` → **bahar dikhega** (dono same Heap object ko dekh rahe hain).
+  - `s = new Student();` ya `swap(s1, s2)` → **bahar nahi dikhega** (sirf local Stack copy badli!).
+- **Shallow vs Deep Copy:**
+  - **Shallow (`clone()` / JS `{...obj}`):** Outer naya, par andar ke nested `Address`/`int[]` **shared**.
+  - **Deep (Copy Constructor):** Outer + saare nested objects ki bhi bilkul nayi Heap copies.
+
+> ⚠️ **Galtiyan:**
+> 1. Interview mein kabhi mat bolna "Java pass-by-reference hai" — **reference ki value pass hoti hai** (Pass-by-Value).
+> 2. `swap(a, b)` objects ke saath Java mein **kaam nahi karta**.
+
+---
+
+## L15: `static`, `final`, Static Blocks & `String[] args`
+
+**Kahani:** Kuch cheezein har object ki alag nahi, poori class ki **ek hi shared** hoti hain (jaise college ka naam) → `static`. Aur kuch cheezein kabhi nahi badalni chahiye → `final`.
+
+- **`static`:** Class-level 1 copy (Metaspace mein). `static {}` block `main()` se pehle sirf **1 baar** chalta hai.
+- **`final` ke 3 kaam:** Variable = constant | Method = override ❌ | Class = `extends` ❌ (jaise `String`).
+- **`String[] args`:** Terminal ke inputs (`java App prod 8080`); kuch na do toh empty array `length == 0` (`null` nahi!).
+
+> ⚠️ **Galtiyan:**
+> 1. `static` method mein **`this`/`super` ❌ nahi hote**, aur non-static field direct access ❌ nahi hota.
+> 2. `final Student s = new Student();` mein `s = ...` ❌ fail, par **`s.name = "X";` ✅ pass** (reference locked hai, object ke andar ke fields nahi).
+> 3. `static` method override nahi hota (**Method Hiding** hota hai).
+> 4. `static final` ko constructor mein initialize ❌ nahi kar sakte (`static {}` mein ya declaration par karo).
+
+---
+
+## ⚡ 10-Second Recall (aankh band karke bolo — L01–L15)
 
 1. Bytecode universal, **JVM OS-specific**. Class ka naam case-sensitive.
 2. `0.1 + 0.2 != 0.3` → **`BigDecimal("0.1")`** + `.compareTo()` ya **`long` paise**.
 3. `b = b + 1` ❌, **`b += 1` ✅**. `5 / 2` = `2`, `(byte)130` = `-126`.
 4. `&&` short-circuit. **`>>>`** left mein `0`. `switch(null)` → NPE.
 5. `int[]` continuous aur cache-friendly. `b = a` copy nahi, **shared reference**.
+6. `fun(n--)` → **`StackOverflowError`**; `return` sirf **1 frame upar** jaata hai.
+7. Empty object = **16 Bytes**; `Car c2 = c1;` = **2 remotes, 1 TV**.
+8. Parameterized constructor likha → **default gayab**; `this(...)` = **Line 1**.
+9. Java **100% Pass-by-Value** (`swap()` fails); `clone()` = **Shallow Copy**.
+10. `final` ref ke fields badal sakte hain; `static` methods **hide** hote hain, override nahi!

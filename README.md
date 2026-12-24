@@ -8,8 +8,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 
 | Range | Sheet | Purpose | Link |
 | :-: | :--- | :--- | :--- |
-| 01–10 | **Daily 3-Minute Visual Sprint (Part 1)** | Ultra-short visual boxes, triggers & traps for L01–L10 quick recall | [01-10-daily-sprint.md](./daily-revision/01-10-daily-sprint.md) |
-| 11–15 | **Daily 3-Minute Visual Sprint (Part 2)** | Call stack, 16B objects, constructors, pass-by-value & `static`/`final` | [11-15-daily-sprint.md](./daily-revision/11-15-daily-sprint.md) |
+| 01–15 | **Daily 3-Minute Visual Sprint (L01–L15)** | Complete story-flow sprint, traps & 10-sec recall for Lectures 01–15 | [01-15-daily-sprint.md](./daily-revision/01-15-daily-sprint.md) |
 
 ---
 
@@ -51,6 +50,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | 14 | **Object Size, Pass-by-Value & Copy** | Header + padding, strictly pass-by-value proof, shallow vs deep copy | [14-object-size-call-by-value-copy.md](./notes/14-object-size-call-by-value-copy.md) |
 | 15 | **`static` & `final`, Static Blocks & `args`** | Class-level memory, `static` rules, `final` 3 uses, `String[] args` | [15-static-final-blocks-args.md](./notes/15-static-final-blocks-args.md) |
 | 16 | **Encapsulation, Modifiers, Packages & Inheritance** | Data hiding, 4 access modifiers, Diamond problem, `super(...)` | [16-encapsulation-modifiers-packages-inheritance.md](./notes/16-encapsulation-modifiers-packages-inheritance.md) |
+| 17 | **Abstraction, Interfaces & Polymorphism** | Abstract class vs Interface, overloading vs overriding, `static`/`final` hiding | [17-abstraction-interfaces-polymorphism.md](./notes/17-abstraction-interfaces-polymorphism.md) |
 
 ---
 
