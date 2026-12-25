@@ -51,6 +51,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | 15 | **`static` & `final`, Static Blocks & `args`** | Class-level memory, `static` rules, `final` 3 uses, `String[] args` | [15-static-final-blocks-args.md](./notes/15-static-final-blocks-args.md) |
 | 16 | **Encapsulation, Modifiers, Packages & Inheritance** | Data hiding, 4 access modifiers, Diamond problem, `super(...)` | [16-encapsulation-modifiers-packages-inheritance.md](./notes/16-encapsulation-modifiers-packages-inheritance.md) |
 | 17 | **Abstraction, Interfaces & Polymorphism** | Abstract class vs Interface, overloading vs overriding, `static`/`final` hiding | [17-abstraction-interfaces-polymorphism.md](./notes/17-abstraction-interfaces-polymorphism.md) |
+| 18 | **Wrapper Classes, Autoboxing, `Integer` Cache & POJO** | 1 public class rule, boxing/unboxing NPE, `==` vs `.equals()`, `-128..127` cache, POJOs | [18-wrapper-classes-autoboxing-integer-cache-pojo.md](./notes/18-wrapper-classes-autoboxing-integer-cache-pojo.md) |
 
 ---
 
