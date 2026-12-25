@@ -30,6 +30,14 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 
 ---
 
+## Live Code Examples (`examples/`)
+
+| File | Covers | Purpose | Link |
+| :--- | :--- | :--- | :--- |
+| `Main.java` | L01–L18 | All-in-one visual syntax identifier (`interface`, `abstract class`, `class`, constructors, methods, `static`/`override`/`overload`, POJO getters/setters) | [Main.java](./examples/Main.java) |
+
+---
+
 ## Contents
 
 | # | Topic | Key Concepts | Notes |
