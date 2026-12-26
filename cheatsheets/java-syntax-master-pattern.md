@@ -147,6 +147,145 @@ class Outer {
 
 ---
 
+### C. Interface (Top-Level & Nested)
+
+```java
+// 1. Default (package-private) — sirf usi package mein dikhega
+interface Payable { }
+
+// 2. Public — kahin se bhi access (file ka naam Refundable.java hona chahiye!)
+public interface Refundable { }
+
+// 3. Nested Interface (class ke andar) — apne aap `static` hoti hai!
+class Payment {
+    public interface Callback { }   // `static` likho ya na likho, auto static hai
+    private interface Internal { }  // ✅ Nested mein `private`/`protected` bhi valid!
+}
+
+// ❌ YE INVALID HAIN:
+// final interface X { }            -> Error: illegal combination (interface & final)
+// private interface Y { }          -> Top-level par ❌ (nested mein ✅)
+// protected interface Z { }        -> Top-level par ❌ (nested mein ✅)
+```
+
+---
+
+### D. Field (Class Variable) vs Local Variable
+
+```java
+class Account {
+    // ===== FIELD (class ke andar, method ke bahar) =====
+    public int id = 1;                    // ✅ Sab 4 access modifiers chalte hain
+    protected String branch = "Delhi";    // ✅
+    int code = 101;                       // ✅ default (khaali)
+    private double balance = 500.0;       // ✅ Encapsulation ka best tareeka!
+
+    static int bankCode = 999;            // ✅ Poori class ka 1 shared
+    final String country = "India";       // ✅ Lock — value change nahi hogi
+    public static final int MAX = 100;    // ✅ Constant (sabse common combo)
+
+    // ❌ Field par `abstract` nahi lagta:
+    // abstract int x;                    -> Error: modifier abstract not allowed here
+
+    void deposit() {
+        // ===== LOCAL VARIABLE (method ke andar) =====
+        int amount = 200;                 // ✅ Normal local variable
+        final int bonus = 50;             // ✅ Sirf `final` allowed hai!
+
+        // ❌ Local variable par Access ya `static` ya `abstract` sab band:
+        // public int a = 1;              -> Error: illegal start of expression
+        // private int b = 2;             -> Error: illegal start of expression
+        // static int c = 3;              -> Error: illegal start of expression
+    }
+}
+```
+
+> **Yaad rakho:** Field mein default value milti hai (`0`, `null`, `false`), par **Local variable ko pehle assign karna hi padta hai** — warna compile error!
+
+---
+
+### E. Normal Method & Abstract Method
+
+```java
+abstract class Shape {
+    // 1. Normal Methods (sab 4 access modifiers valid)
+    public void draw() { }                // ✅ Kahin se bhi call
+    protected void paint() { }            // ✅ Package + child classes
+    void resize() { }                     // ✅ Sirf same package
+    private void helper() { }             // ✅ Sirf isi class ke andar
+
+    // 2. Special Modifiers wale Methods
+    static void info() { }                // ✅ Object nahi chahiye: Shape.info()
+    final void showType() { }             // ✅ Child class override NAHI kar sakti
+
+    // 3. Abstract Method (body `{}` nahi, seedha `;` — sirf abstract class/interface mein!)
+    public abstract double area();        // ✅ Child ko implement karna hi padega
+    protected abstract void reset();      // ✅
+    abstract void label();                // ✅
+
+    // ❌ INVALID COMBOS (javac error!):
+    // private abstract void f1();        -> Error: illegal combination (child dekh nahi payegi)
+    // static abstract void f2();         -> Error: illegal combination (override nahi hota)
+    // final abstract void f3();          -> Error: illegal combination (lock vs force)
+}
+```
+
+---
+
+### F. Constructor (Saare Tareeke & Traps)
+
+```java
+class User {
+    String name;
+
+    // ✅ Saare 4 access modifiers allowed hain!
+    public User() { this("Guest"); }      // 1. Public (normal usage)
+    User(String name) { this.name = name; } // 2. Default (package-private)
+    protected User(int id) { }            // 3. Protected (sirf child/package)
+    // private User() { }                 // 4. Private (Singleton — bahar se `new` band!)
+
+    // ❌ YE SAB CONSTRUCTORS PAR INVALID HAIN:
+    // static User() { }                  -> Error: modifier static not allowed here
+    // final User() { }                   -> Error: modifier final not allowed here
+    // abstract User() { }                -> Error: modifier abstract not allowed here
+
+    // ⚠️ SILENT TRAP (compile hoga, par constructor NAHI rahega!):
+    public void User() { }                // ❌ `void` dikha matlab ye NORMAL METHOD hai!
+}
+```
+
+---
+
+### G. Interface Methods (Saare Valid Tareeke)
+
+```java
+interface Logger {
+    // 1. Normal abstract method (auto `public abstract` — bina body, `;`)
+    void log(String msg);
+
+    // 2. Default method (Java 8+ — body hoti hai, child override kar sakta hai)
+    default void warn(String msg) {
+        helper("WARN: " + msg);
+    }
+
+    // 3. Static method (Java 8+ — sirf Logger.info(...) se call hoga)
+    static void info(String msg) {
+        System.out.println("INFO: " + msg);
+    }
+
+    // 4. Private helper method (Java 9+ — sirf interface ke andar reuse ke liye)
+    private void helper(String full) {
+        System.out.println(full);
+    }
+
+    // ❌ Interface method par ye invalid hain:
+    // protected void p();                -> Error: modifier protected not allowed here
+    // final void f() { }                 -> Error: modifier final not allowed here
+}
+```
+
+---
+
 ## 7. Har Keyword Ka Asli Kaam (Bhai Wali Simple Guide)
 
 Jab bhi code likhte waqt ruko ki *"yaar ye keyword lagau ya nahi?"*, bas apne aap se neeche wala ek sawaal poochhna:
