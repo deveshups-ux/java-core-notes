@@ -27,6 +27,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | Range | Module | Format | Link |
 | :-: | :--- | :--- | :--- |
 | 01–10 | **Core Java Foundations Master Notes** | Connected story-flow revision, traps, forward bridges & 20 Interview Q&A | [01-10-core-java-foundations-map.md](./cheatsheets/01-10-core-java-foundations-map.md) |
+| All | **Java Syntax Master Pattern & Decoder** | 6-slot formula, 3-step decoder, complete modifier matrix, `<T>` & `throws` | [java-syntax-master-pattern.md](./cheatsheets/java-syntax-master-pattern.md) |
 
 ---
 
