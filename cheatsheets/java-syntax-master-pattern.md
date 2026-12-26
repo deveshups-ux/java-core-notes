@@ -84,4 +84,89 @@ public static <T> void print(T x) throws Exception { }
 
 ---
 
+## 6. Top-Level Class vs Inner Class — Kitne Tareeke Se Banti Hain?
+
+Bhai, yahan bilkul simple examples se dekho — confusion ek baar mein khatam!
+
+### A. Top-Level Class (File ke andar sabse bahar wali class)
+
+```java
+// 1. Default (package-private) — sirf usi folder/package mein dikhegi
+class A { }
+
+// 2. Public — kahin se bhi access (file ka naam A.java hona zaroori!)
+public class B { }
+
+// 3. Final — ab koi is class ko `extends` (inherit) NAHI kar sakta
+final class C { }
+public final class D { }
+
+// 4. Abstract — adhoori class, iska `new` nahi banega, sirf `extends` hoga
+abstract class E { }
+public abstract class F { }
+
+// ❌ YE TINO TOP-LEVEL PAR INVALID HAIN (javac error dega!):
+// private class G { }     -> Error: modifier private not allowed here
+// protected class H { }   -> Error: modifier protected not allowed here
+// static class I { }      -> Error: modifier static not allowed here
+```
+
+> **Bhai, "agar `final` na likhein toh kya hoga?"**  
+> Kuch error nahi aayega! Normal `class B { }` ban jayegi — iska matlab **doosri class ise `extends` kar sakti hai** (inherit kar sakti hai). `final` sirf tab lagao jab tumhe lock lagana ho ki *"meri class ko koi inherit na kare"* (jaise Java ki `String` class!).
+
+---
+
+### B. Inner Class (Ek class ke ANDAR doosri class)
+
+Yahan **saare 4 access modifiers + `static` + `final` + `abstract`** chalte hain!
+
+```java
+class Outer {
+
+    // 1. Normal Inner Class (non-static)
+    // -> Ise banane ke liye pehle Outer ka object chahiye: new Outer().new NormalInner()
+    class NormalInner { }
+
+    // 2. Private / Protected Inner Class (sirf Outer ke andar ya child mein dikhegi)
+    private class SecretHelper { }
+    protected class ChildHelper { }
+
+    // 3. Static Nested Class (sabse zyada real projects mein use hoti hai!)
+    // -> Bina Outer ka object banaye seedha ban jaati hai: new Outer.StaticNested()
+    static class StaticNested { }
+
+    // 4. Final & Abstract Inner Class
+    final class LockedInner { }
+    abstract class BaseInner { }
+}
+```
+
+> **Easy Rule:**  
+> * **Bahar (Top-level):** sirf `public` ya khaali, aur `final` ya `abstract`.  
+> * **Andar (Inner):** kuch bhi laga lo (`private`, `protected`, `static`, `final`, `abstract`)!
+
+---
+
+## 7. Har Keyword Ka Asli Kaam (Bhai Wali Simple Guide)
+
+Jab bhi code likhte waqt ruko ki *"yaar ye keyword lagau ya nahi?"*, bas apne aap se neeche wala ek sawaal poochhna:
+
+| Keyword | Asli Matlab (1 Line) | Kab Lagana Hai? |
+| :--- | :--- | :--- |
+| **`public`** | *"Sab dekh sakte hain"* | Jab class/method poori app (Spring Boot controller, service, getter/setter) mein use karna ho. |
+| **`protected`** | *"Apne package + child classes"* | Jab sirf inheritance wale bacchon aur same folder ko access dena ho. |
+| *(khaali / default)* | *"Sirf apne package mein"* | Jab sirf usi folder ke andar ki classes ko use karna ho. |
+| **`private`** | *"Sirf isi class ke andar"* | Data hide karne ke liye (Encapsulation) — **fields (`private int age;`) almost hamesha `private` rakho!** |
+| **`static`** | *"Object ki zaroorat nahi — class ka 1 hi shared"* | Jab cheez har object ki alag na ho (jaise `totalUsers`, `Math.max()`, utility methods, ya `Outer.StaticNested`). |
+| **`final`** | *"Ab lock ho gaya — badalna mana hai"* | • **Variable:** constant (value change ❌)<br>• **Method:** override ❌<br>• **Class:** `extends` ❌ (`String`) |
+| **`abstract`** | *"Kaam adhoora hai — child poora karega"* | Jab parent class ko sirf rule/name dena ho aur implementation alag-alag child classes khud likhein (`start()`). |
+| **`interface`** | *"Sirf vaada (contract) — kya karna hai"* | Jab alag-alag classes ko ek common skill/rule dena ho (multiple inheritance yahin se hoti hai!). |
+| **`default`** *(Java 8+)* | *"Interface mein body wala method"* | Jab interface mein kisi method ka ready-made default code dena ho taaki purani classes na tootein. |
+| **`extends` / `implements`** | *"Virsa lena / Vaada nibhana"* | Class → Class: `extends` \| Class → Interface: `implements` \| Interface → Interface: `extends`. |
+| **`@Annotation`** | *"Java / Spring ko extra instruction"* | Jaise `@Override` (typos pakadta hai), `@Entity`, `@Service`, `@RestController` (Spring Boot ki jaan!). |
+| **`<T>`** | *"Generic — abhi type fix nahi, baad mein batayenge"* | Reusable method/class banane ke liye (`List<String>`, `List<Integer>`). |
+| **`throws`** | *"Warning: ye method error fek sakta hai"* | Checked exception ko caller tak pass karne ke liye (`throws IOException`). |
+
+---
+
 > **Cross-Reference:** Live compilable code dekhne ke liye dekho [`examples/Main.java`](../examples/Main.java).
