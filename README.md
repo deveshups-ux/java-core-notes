@@ -61,6 +61,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | 16 | **Encapsulation, Modifiers, Packages & Inheritance** | Data hiding, 4 access modifiers, Diamond problem, `super(...)` | [16-encapsulation-modifiers-packages-inheritance.md](./notes/16-encapsulation-modifiers-packages-inheritance.md) |
 | 17 | **Abstraction, Interfaces & Polymorphism** | Abstract class vs Interface, overloading vs overriding, `static`/`final` hiding | [17-abstraction-interfaces-polymorphism.md](./notes/17-abstraction-interfaces-polymorphism.md) |
 | 18 | **Wrapper Classes, Autoboxing, `Integer` Cache & POJO** | 1 public class rule, boxing/unboxing NPE, `==` vs `.equals()`, `-128..127` cache, POJOs | [18-wrapper-classes-autoboxing-integer-cache-pojo.md](./notes/18-wrapper-classes-autoboxing-integer-cache-pojo.md) |
+| 19 | **Nested Classes: Static, Inner, Local & Anonymous** | `Outer.this` memory link, effectively final rule, Java 16+ static, Builder use case | [19-nested-inner-local-anonymous-classes.md](./notes/19-nested-inner-local-anonymous-classes.md) |
 
 ---
 
