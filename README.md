@@ -44,6 +44,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | # | Topic | Questions | Link |
 | :-: | :--- | :--- | :--- |
 | 17 | **Abstraction, Interfaces & Polymorphism** | Q1–Q8 (Shape array, Payable remote, Variable hiding, Mukhauta rule, weaker access) | [17-abstraction-polymorphism-practice.md](./practice/17-abstraction-polymorphism-practice.md) |
+| 18 | **Wrapper Classes, Autoboxing & POJO** | Q1–Q8 (`Integer` cache, unboxing NPE, `Long.equals(5)`, `remove(2)` trap, loop speed) | [18-wrapper-classes-autoboxing-practice.md](./practice/18-wrapper-classes-autoboxing-practice.md) |
 
 ---
 
