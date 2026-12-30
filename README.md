@@ -45,6 +45,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | :-: | :--- | :--- | :--- |
 | 17 | **Abstraction, Interfaces & Polymorphism** | Q1–Q8 (Shape array, Payable remote, Variable hiding, Mukhauta rule, weaker access) | [17-abstraction-polymorphism-practice.md](./practice/17-abstraction-polymorphism-practice.md) |
 | 18 | **Wrapper Classes, Autoboxing & POJO** | Q1–Q8 (`Integer` cache, unboxing NPE, `Long.equals(5)`, `remove(2)` trap, loop speed) | [18-wrapper-classes-autoboxing-practice.md](./practice/18-wrapper-classes-autoboxing-practice.md) |
+| 19 | **Nested Classes (Static, Inner, Local, Anonymous)** | Q1–Q6 (Ghar/Bedroom, photocopy final, 10MB leak, `this` in Lambda vs Anon, Java 16+) | [19-nested-classes-practice.md](./practice/19-nested-classes-practice.md) |
 
 ---
 
