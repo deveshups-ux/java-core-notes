@@ -81,6 +81,7 @@ Concise, high-yield engineering notes on Core Java internals, JVM architecture, 
 | 18 | **Wrapper Classes, Autoboxing, `Integer` Cache & POJO** | 1 public class rule, boxing/unboxing NPE, `==` vs `.equals()`, `-128..127` cache, POJOs | [18-wrapper-classes-autoboxing-integer-cache-pojo.md](./notes/18-wrapper-classes-autoboxing-integer-cache-pojo.md) |
 | 19 | **Nested Classes: Static, Inner, Local & Anonymous** | `Outer.this` memory link, effectively final rule, Java 16+ static, Builder use case | [19-nested-inner-local-anonymous-classes.md](./notes/19-nested-inner-local-anonymous-classes.md) |
 | 20 | **Standard I/O, Streams, `BufferedReader` & `Scanner`** | `System.out.println()` anatomy, byte vs char streams, `nextLine()` trap, speed | [20-standard-io-streams-bufferedreader-scanner.md](./notes/20-standard-io-streams-bufferedreader-scanner.md) |
+| 21 | **Immutable Classes & Defensive Copying** | 5 golden rules, `final` class + fields, shallow vs deep copy, `List.copyOf()`, `record` | [21-immutable-classes-defensive-copy.md](./notes/21-immutable-classes-defensive-copy.md) |
 
 ---
 
