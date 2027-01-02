@@ -1,151 +1,405 @@
-# 21. Immutable Classes & Defensive Copying in Java
+# 21. Immutable Class aur Defensive Copy
 
-> 📌 **Is Lecture Mein Kya Hai? (Overview & Action Plan):**  
-> Is class mein **Immutable Class** banana step-by-step sikhaya gaya hai — aise objects jo ek baar ban jaayein toh unka **data kabhi change nahi ho sakta** (jaise `String`, `Integer`, `BigDecimal`). Saath mein **Security, Caching, Thread-Safety**, **Shallow vs Deep Copy**, aur **Defensive Copying** (constructor aur getter dono mein!) cover hua hai.  
-> **Tumhe kya karna hai:** Immutable class banane ke **5 Golden Rules** aur **Defensive Copy (`new Date(...)` / `List.copyOf(...)`)** dimaag mein lock kar lo — yeh backend/system-design interviews ka sabse favorite OOP design question hai!
-
----
-
-## ⚡ 1-Page Short Notes (Quick Revision)
-
-* **Immutability:** Object banne ke baad uski **internal state kabhi change nahi hoti** (change chahiye toh **naya object** return hota hai — e.g., `String s = "hi"; s = s.toUpperCase();`).
-* **Built-in Immutable Classes:** `String`, `Integer`/`Long`/saare Wrappers, `BigDecimal`, `LocalDate` / `LocalDateTime`.
-* **5 Golden Rules to Create a Truly Immutable Class:**
-  1. Class ko **`final`** banao *(koi child subclass inherit karke override na kar sake!)*.
-  2. Saare fields **`private final`** banao *(bahar se direct access ❌, reassign ❌)*.
-  3. **NO setters** (koi mutator method mat do!).
-  4. **Constructor mein Defensive Copy** banao *(mutable objects jaise `Date`, `Address`, `List` ka direct reference mat rakho!)*.
-  5. **Getter mein Defensive Copy** return karo *(warna caller `obj.getDate().setTime(0)` karke object andar se tod dega!)*.
-* **Kyun Banate Hain?**
-  * **Thread-Safety (Free!):** State badalti nahi, isliye multiple threads bina `synchronized` lock ke safely share kar sakte hain.
-  * **Caching / Pooling:** `String` Pool & `Integer` Cache sirf immutability ke karan safe hain!
-  * **Security & `HashMap` Keys:** DB URL, passwords, ya `HashMap` key agar beech mein badal gayi toh lookup toot jayega — immutable keys hamesha safe hain!
-* **Java 16+ Shortcut:** **`record User(int id, String name) {}`** — automatically `final` class + `private final` fields + constructor + getters + `equals`/`hashCode`/`toString`! *(Par mutable fields ke liye compact constructor mein defensive copy phir bhi khud karni padti hai!)*
+> **Bhai, pehle yeh sun:**
+> Lecture 15 mein tumne seekha tha ki `final` object ko lock nahi karta, sirf reference ko. Lecture 14 mein dekha tha ki copy shallow bhi hoti hai, deep bhi. Aaj in dono ko jodke ek asli design sawaal hal karenge:
+> **"Aisi class kaise banayein jiska object ek baar ban jaaye toh kabhi badal hi na sake?"**
+>
+> Yeh backend aur system design interviews ka favourite sawaal hai. Aur tumhare kaam ka bhi hai: Spring Boot mein config, user context, DTO sab aise hi hone chahiye.
+>
+> **Is baar ek naya tareeka:** 5 rules ek saath dene ke bajay, main ek class banaunga, use **todunga**, phir har tootne par ek rule jodunga. Aise rules ratne nahi padenge, wajah samajh aayegi. Maine yeh saare "attacks" Java par chalaye hain, outputs asli hain.
 
 ---
 
-## 1. Immutable vs Mutable Objects
+## 🗺️ Raasta (kahani ek line mein)
 
-| Feature | Mutable Object (e.g., `StringBuilder`, `Date`, `ArrayList`) | Immutable Object (e.g., `String`, `Integer`, `LocalDate`) |
-| :--- | :--- | :--- |
-| **State after creation** | ✅ Change ho sakti hai | ❌ Kabhi change nahi hoti |
-| **Setters?** | ✅ Hote hain | ❌ Nahi hote |
-| **Thread-Safe?** | ❌ Nahi (locks/sync chahiye) | ✅ **Naturally thread-safe** |
-| **Safe as `HashMap` Key?** | ❌ Risky (hashCode badal sakta hai!) | ✅ **Best choice** |
-| **Modification behavior** | Same Heap object edit hota hai | **Naya Heap object** banta hai |
+```
+Immutable kya hai? (String jaisa: ek baar bana, badla nahi)
+        ↓
+Kyun chahiye? (thread-safe, HashMap key, cache, security)
+        ↓
+Ek class banao (sirf private final) → TODO
+        ↓
+Attack 1: subclass  →  Rule 1: class final
+Attack 2: constructor se leak  →  Rule 4: constructor mein copy
+Attack 3: getter se leak       →  Rule 5: getter mein copy
+Attack 4: list.add()           →  List.copyOf
+Attack 5: array badalna        →  .clone()
+        ↓
+Record (Java 16+) ka shortcut, aur uski limit
+        ↓
+Traps → Interview → Practice
+```
 
 ---
 
-## 2. Step-by-Step: 5 Golden Rules (Complete Code!)
+## 1. Immutable matlab kya?
+
+> **Immutable = object ban gaya toh uski state kabhi nahi badalti.** Badlav chahiye toh **naya object** milta hai.
+
+Tum roz yeh use karte ho:
+```java
+String s = "hello";
+s.toUpperCase();              // naya object bana, s abhi bhi "hello"
+System.out.println(s);        // hello   (HELLO nahi!)
+
+s = s.toUpperCase();          // naya object s mein rakha
+System.out.println(s);        // HELLO
+```
+(Maine chalaya: `hello`, phir `HELLO`.)
+
+**Java ke immutable classes:** `String`, saare wrappers (`Integer`, `Long`... lecture 18), `BigDecimal`, `LocalDate`/`LocalDateTime`.
+
+| | Mutable (`StringBuilder`, `Date`, `ArrayList`) | Immutable (`String`, `Integer`, `LocalDate`) |
+|---|---|---|
+| State ban ke baad | badal sakti hai | **kabhi nahi** |
+| Setters | hote hain | **nahi** |
+| Thread-safe | ❌ (lock chahiye) | ✅ **apne aap** |
+| `HashMap` key | risky | **best** |
+| Badlav par | wahi object edit | **naya object** |
+
+---
+
+## 2. Kyun chahiye? (4 wajah, ek demo ke saath)
+
+1. **Thread-safety (free):** State badalti hi nahi, toh kai threads ek saath padh sakte hain bina `synchronized` ke. Race condition ka sawaal hi nahi.
+2. **Caching:** `String` Pool aur `Integer` Cache (lecture 18) sirf isliye safe hain ki objects badalte nahi. Warna ek jagah badlo toh sab jagah badal jaata.
+3. **Security:** DB URL, token, file path ko beech mein koi badal nahi sakta.
+4. **`HashMap` key:** yeh sabse dilchasp hai, dekho.
+
+### Mutable key ka haal (maine chalaya)
 
 ```java
-import java.util.Date;
-import java.util.List;
+class MutKey {
+    int id;
+    MutKey(int id) { this.id = id; }
+    @Override public boolean equals(Object o) { return o instanceof MutKey k && k.id == id; }
+    @Override public int hashCode() { return id; }
+}
 
-// Rule 1: `final` class -> koi subclass behavior change nahi kar sakti
-public final class Employee {
+Map<MutKey, String> map = new HashMap<>();
+MutKey k = new MutKey(1);
+map.put(k, "value");
+System.out.println(map.get(k));              // value
 
-    // Rule 2: `private final` fields -> direct access & reassignment band
+k.id = 2;                                    // key ko badal diya
+System.out.println(map.get(k));              // null !
+System.out.println(map.get(new MutKey(1)));  // null !
+System.out.println(map.size());              // 1  (entry andar hai, par mil nahi rahi)
+```
+**Kyun?** `HashMap` ne key ko uske `hashCode()` (1) ke bucket mein rakha tha. Key badalne par hash 2 ho gaya, toh `get` bucket 2 mein dhoondta hai (wahan kuch nahi), aur asli bucket 1 mein dekhta hi nahi. Entry **kho gayi**, par memory mein pad hai (ek chhota memory leak).
+**Isliye keys hamesha immutable** (`String`, `Integer`...).
+
+**Ab sawaal aaya:** apni class immutable kaise banayein? Chalo banate hain, aur har baar todte hain.
+
+---
+
+## 3. Banao, todo, theek karo (yahi asli seekh hai)
+
+### Pehla version: "sirf `private final` laga diya"
+
+```java
+class BrokenEmployee {
     private final String name;
-    private final Date joiningDate;        // Mutable object!
-    private final List<String> skills;     // Mutable collection!
+    private final Date joiningDate;          // Date mutable hai
+    private final List<String> skills;       // List mutable hai
 
-    // Rule 4: Constructor mein Defensive Copy (Deep Copy)
-    public Employee(String name, Date joiningDate, List<String> skills) {
+    BrokenEmployee(String name, Date d, List<String> skills) {
         this.name = name;
-        this.joiningDate = new Date(joiningDate.getTime()); // ✅ Nayi Date copy
-        this.skills = List.copyOf(skills);                  // ✅ Unmodifiable copy (Java 10+)
+        this.joiningDate = d;
+        this.skills = skills;
     }
 
-    // Rule 3: NO setters! Sirf getters.
-    public String getName() {
-        return name; // String already immutable hai -> direct return safe!
+    String getName()           { return name; }
+    Date getJoiningDate()      { return joiningDate; }
+    List<String> getSkills()   { return skills; }
+}
+```
+Lagta hai sab lock hai: `private`, `final`, koi setter nahi. Ab todte hain.
+
+### 💥 Attack 1: Caller apni `Date` badal de (constructor se leak)
+
+```java
+Date d = new Date(1_000_000_000_000L);
+BrokenEmployee b = new BrokenEmployee("Devesh", d, skills);
+
+d.setTime(0);                                 // caller ne apni Date badli
+System.out.println(b.getJoiningDate().getTime());     // 0 !!  (pehle 1000000000000 tha)
+```
+**Kyun?** Constructor ne `this.joiningDate = d;` kiya, yaani **address copy** (lecture 12, 14 ka `c2 = c1`). Caller aur `Employee` ek hi `Date` pakadte hain. `final` sirf yeh rokta hai ki `joiningDate` ko kisi aur `Date` par laga do, par us `Date` ke **andar** ka data badalne se nahi rokta (lecture 15 ka `final` trap).
+
+**Fix (Rule 4: constructor mein defensive copy):**
+```java
+this.joiningDate = new Date(d.getTime());     // apni alag copy
+```
+
+### 💥 Attack 2: Getter se leak
+
+```java
+b.getJoiningDate().setTime(0);                // getter ne andar ki Date hi de di
+```
+Getter ne **asli `Date`** ka address diya, aur caller ne use badal diya. Constructor mein copy ki, par bahar nikalte waqt bhi copy chahiye.
+
+**Fix (Rule 5: getter mein defensive copy):**
+```java
+public Date getJoiningDate() {
+    return new Date(joiningDate.getTime());   // copy bhejo, asli nahi
+}
+```
+**Yaad rakhne ka tareeka:** andar aate waqt copy (constructor), bahar jaate waqt copy (getter). **Dono darwaze band karne padte hain.**
+
+### 💥 Attack 3: `List` mein `add()`
+
+```java
+b.getSkills().add("HACK");
+System.out.println(b.getSkills());            // [Java, HACK]
+```
+`final List` ka matlab "`skills` ko doosri list par mat lagao", par **us list ke andar `add`, `remove` chalta hai** (lecture 15 ka same trap).
+
+**Fix:** constructor mein `List.copyOf(skills)` (Java 10+). Yeh list ki **alag, badalne layak nahi** copy banata hai:
+```java
+this.skills = List.copyOf(skills);
+```
+Ab `getSkills().add("x")` par:
+```
+java.lang.UnsupportedOperationException
+```
+(Maine chalaya.) Caller apni original list mein baad mein `add` kare, tab bhi `Employee` ki list wahi rehti hai.
+
+> ⚠️ **Dhyan:** `List.copyOf(...)` mein **`null` element ho toh `NullPointerException`** (maine chalake dekha). Null wali list ke liye `Collections.unmodifiableList(new ArrayList<>(list))` alag tareeka hai.
+
+### 💥 Attack 4: Array ka element badalna
+
+Agar field `private final int[] marks;` ho, toh sirf `final` se kuch nahi hota. Array bhi mutable hai (lecture 10).
+```java
+this.marks = marks.clone();                   // constructor mein
+public int[] getMarks() { return marks.clone(); }   // getter mein
+```
+Maine dono taraf se attack kiya (`marks[0] = 0` aur `getMarks()[1] = 0`), dono baar `[80, 90]` hi bacha.
+(`clone()` primitive array ke liye poori copy deta hai. Object array par yeh **shallow** hoga, lecture 14.)
+
+### 💥 Attack 5: Subclass se chaal
+
+```java
+class FakeEmployee extends BrokenEmployee {
+    FakeEmployee(String n, Date d, List<String> s) { super(n, d, s); }
+    @Override String getName() { return "HACKED"; }      // getter ka jhootha version
+}
+
+BrokenEmployee e = new FakeEmployee("Devesh", new Date(), new ArrayList<>());
+System.out.println(e.getName());             // HACKED
+```
+Ek `BrokenEmployee` reference ke peeche koi bhi subclass baith sakti hai (lecture 17 ka polymorphism), aur woh methods ko apne tareeke se badal sakti hai. Tumhari "immutable" class ka naam hi chala jaata hai.
+
+**Fix (Rule 1: class `final`):** lecture 15 ka `final class`, koi `extends` nahi kar sakta.
+```java
+public final class Employee { ... }
+```
+(Doosra tareeka: saare constructors `private` rakho aur `static` factory method do.)
+
+---
+
+## 4. Ab poori sahi class (5 rules ek saath)
+
+```java
+public final class Employee {                              // Rule 1: final class
+
+    private final String name;                             // Rule 2: private final fields
+    private final Date joiningDate;
+    private final List<String> skills;
+    private final int[] marks;
+
+    public Employee(String name, Date joiningDate, List<String> skills, int[] marks) {
+        this.name = name;                                  // String immutable hai, seedha theek
+        this.joiningDate = new Date(joiningDate.getTime()); // Rule 4: andar aate waqt copy
+        this.skills = List.copyOf(skills);
+        this.marks = marks.clone();
     }
 
-    // Rule 5: Getter mein Defensive Copy
-    public Date getJoiningDate() {
-        return new Date(joiningDate.getTime()); // ✅ Asli `joiningDate` safe rahegi!
+    // Rule 3: koi setter nahi
+
+    public String getName() { return name; }
+
+    public Date getJoiningDate() {                         // Rule 5: bahar jaate waqt copy
+        return new Date(joiningDate.getTime());
     }
 
-    public List<String> getSkills() {
-        return skills; // `List.copyOf()` already unmodifiable hai -> add/remove throws exception!
-    }
+    public List<String> getSkills() { return skills; }     // copyOf wali list already badal nahi sakti
+
+    public int[] getMarks() { return marks.clone(); }
 }
 ```
 
-### Defensive Copy Kaise Bachati Hai? (Visual Proof)
+**5 Golden Rules (ab wajah ke saath):**
 
-```text
-   BINA DEFENSIVE COPY (BROKEN ❌):
-   callerDate ─────┐
-                   ▼
-             [ Date: 2026 ]  ◀── employee.joiningDate   (caller.setTime(0) -> Employee toot gaya!)
+| # | Rule | Kis attack se bachata hai |
+|---|---|---|
+| 1 | Class **`final`** | Subclass se chaal (Attack 5) |
+| 2 | Saare fields **`private final`** | Seedha access / reassign |
+| 3 | **Koi setter nahi** | Badlav ka rasta |
+| 4 | **Constructor** mein defensive copy | Caller ka baad mein badalna (Attack 1, 3, 4) |
+| 5 | **Getter** se copy (ya unmodifiable) return | Getter se andar ko badalna (Attack 2, 3, 4) |
 
-   DEFENSIVE COPY KE SAATH (SAFE ✅):
-   callerDate  ───▶ [ Date: 2026 (0x100) ]              (caller edit kare, farak nahi padta)
-   emp.joining ───▶ [ Date: 2026 (0x200) ]              (alag copy -> 100% immutable!)
+**Safe class par sab attack ek saath (maine chalaya):**
 ```
+date=1000000000000 skills=[Java] marks=[80, 90]
+```
+Caller ne `d2.setTime(0)`, original list mein `add`, `marks[0]=0`, `getJoiningDate().setTime(0)`, `getMarks()[1]=0` sab kiya. Asli data wahi raha.
 
----
-
-## 3. Shallow Copy vs Deep Copy (Immutability Context)
-
-* **Shallow Copy:** Sirf outer reference/container naya banta hai, par andar ke mutable objects (`Date`, `Address`, `List` elements) **wahi purane share** hote hain → ❌ immutability toot jaati hai!
-* **Deep Copy (Defensive Copy):** Outer + andar ke mutable objects ki bhi **bilkul nayi copies** banti hain → ✅ 100% true immutability!
-
-*(Note: Agar `List<Address>` mein `Address` khud mutable ho, toh `List.copyOf()` sirf list ko lock karega — `Address` ke andar ki fields phir bhi badal sakti hain! Isliye har mutable nested element ki bhi copy banao, ya `Address` ko bhi immutable banao.)*
-
----
-
-## 4. Why Immutability Matters in Real Backend / Spring Boot
-
-1. **Multithreading (Zero Race Conditions):** Multiple request threads ek hi config/user-context object ko bina kisi `synchronized` lock ke safely read kar sakte hain.
-2. **Security:** Authentication tokens, DB connection strings, file paths ko koi method beech mein modify nahi kar sakta.
-3. **Caching & Performance:** `String` Pool, `Integer` Cache (`-128..127`), aur `hashCode()` caching (ek baar calculate karke save kar lo!).
-4. **`HashMap` / `HashSet` Keys:** Agar key object mutate ho jaaye toh uska `hashCode()` badal jaata hai → object map mein kho jaata hai (retrieval fail!).
-
----
-
-## Developer Kahan Confuse Hote Hain? (Gatekeeper vs Runtime Traps)
-
-### 1. Trap 1: Sirf `private final` Laga Kar Immutable Maan Lena! (Runtime Logic Trap)
-* **Kya hota hai:** `private final Date joiningDate;` likh kar log sochte hain ab `Employee` immutable ho gaya.
-* **Nateeja:** `final` sirf **reference ko lock** karta hai, `Date` object ke andar ke data ko nahi! Caller `joiningDate.setTime(0);` karke Employee ka data chupchaap badal deta hai!
+### Agar badlav chahiye ho toh?
+Immutable ka matlab "kabhi badal nahi sakta", par naya object bana sakte ho (`String` ki tarah):
 ```java
-Date d = new Date();
-Employee e = new Employee("Devesh", d, List.of("Java"));
-d.setTime(0);                           // ❌ Bina constructor defensive copy ke e badal jayega!
-e.getJoiningDate().setTime(0);          // ❌ Bina getter defensive copy ke e badal jayega!
+public Employee withName(String newName) {
+    return new Employee(newName, joiningDate, skills, marks);   // naya Employee
+}
+Employee e2 = e1.withName("Rohit");      // e1 waisa hi, e2 naya
 ```
-* **Fix:** Constructor **AND** Getter — **dono jagah** defensive copy lagao!
-
-### 2. Trap 2: Class Ko `final` Na Lagana (Subclass Attack Trap)
-* **Kya hota hai:** Saare fields `private final` hain, defensive copy bhi hai, par `public class Employee` (bina `final`) hai.
-* **Nateeja:** Koi hacker/dev `class FakeEmployee extends Employee` bana kar `getName()` override karke har baar alag/fake value return kar sakta hai!
-* **Fix:** Class ko **`public final class Employee`** mark karo *(ya saare constructors `private` karke `static` factory method do)*.
-
-### 3. Trap 3: `final List<String>` Par `.add()` Chal Jaana! (Runtime Logic Trap)
-* **Kya hota hai:** `private final List<String> list = new ArrayList<>();` mein `list = new ArrayList<>();` error dega, par **`list.add("hack");` ✅ bilkul chal jaata hai!**
-* **Nateeja:** Mutability leak!
-* **Fix:** `List.copyOf(skills)` (Java 10+) ya `Collections.unmodifiableList(new ArrayList<>(skills))` use karo.
-
-### 4. Trap 4: `String` Mutate Karne Ka Illusion
-* **Kya hota hai:** `String s = "hello"; s.toUpperCase(); System.out.println(s);`
-* **Nateeja:** Output **`hello`** hi aata hai (`HELLO` nahi!), kyunki `String` immutable hai aur naya object return hua tha jise kisi variable mein save nahi kiya!
-* **Fix:** `s = s.toUpperCase();` likho.
+Bahut saare fields hon toh lecture 19 ka **Builder** aur immutable class ki jodi bahut achhi chalti hai.
 
 ---
 
-## Most Important Interview Questions
+## 5. Shallow vs Deep, immutable ke nazariye se (lecture 14 se jodo)
 
-1. **How do you create a truly immutable class in Java?**
-   > "Follow 5 rules: (1) declare the class `final` so it can't be subclassed, (2) make all fields `private` and `final`, (3) provide no setters, (4) perform defensive deep copying of any mutable fields inside the constructor, and (5) return defensive copies of mutable fields from getters instead of exposing internal references."
+- **Shallow copy:** upar ka container naya, andar ke mutable objects wahi shared → immutability toot jaati hai.
+- **Deep copy:** andar ke mutable objects ki bhi nayi copies → safe.
 
-2. **Why is `String` immutable in Java?**
-   > "Three main reasons: (1) **String Pool caching** — sharing literal references safely saves huge memory, (2) **Thread-safety** — immutable strings can be shared across threads without synchronization, and (3) **Security & HashMap key safety** — class names, DB URLs, and cached `hashCode()` values can never be tampered with after creation."
+> ⚠️ **RUK, YAHAN GALTI HOTI HAI (`List.copyOf` bhi shallow hai):**
+> ```java
+> List<Address> addrs = List.copyOf(input);
+> ```
+> Yeh sirf **list** ko lock karta hai. Andar ke `Address` objects agar mutable hain, toh `addrs.get(0).setCity("X")` ab bhi chalega. **Fix:** ya toh `Address` ko bhi immutable banao (sabse achha), ya har `Address` ki copy banao.
 
-3. **If a class has `private final List<String> items;`, is it immutable?**
-   > "No. `final` only prevents reassigning the `items` reference; callers can still call `items.add()` or `items.clear()` if the underlying mutable list reference leaks through the constructor or getter. Wrap it with `List.copyOf()` or `Collections.unmodifiableList(new ArrayList<>(items))`."
+### Date ki jagah naye types use karo
+`Date` purani aur mutable hai, isliye itni jhanjhat. Aajkal `LocalDate`, `Instant` jaise **immutable** types hain. Unhe field banao toh defensive copy ki zaroorat hi nahi padti. Bas jab kisi mutable type (`Date`, `ArrayList`, array) se pala pade, tab yeh rules.
 
-4. **Is a Java `record` always deeply immutable?**
-   > "A `record` is *shallowly* immutable — the compiler makes the class and its fields `final` with no setters. However, if a record holds a mutable field like a `Date` or `ArrayList`, you still need defensive copying in the compact constructor and accessor."
+---
+
+## 6. `Collections.unmodifiableList` vs `List.copyOf`: view aur copy ka farak
+
+```java
+List<String> orig = new ArrayList<>(List.of("A"));
+List<String> view = Collections.unmodifiableList(orig);   // sirf "dekhne ka parda"
+List<String> copy = List.copyOf(orig);                    // asli alag copy
+
+orig.add("B");
+System.out.println(view);    // [A, B]   ← badal gayi!
+System.out.println(copy);    // [A]      ← safe
+```
+(Maine chalaya.) `unmodifiableList(orig)` **original list ka view** hai: tum us se badal nahi sakte, par original badalta rahe toh view mein dikhta hai. Safe banana ho toh ya `List.copyOf(orig)` ya `unmodifiableList(new ArrayList<>(orig))` (pehle copy, phir lock).
+
+---
+
+## 7. `record` (Java 16+): shortcut, par ek limit
+
+```java
+record User(int id, String name) { }
+```
+Yeh ek line compiler ko bol deti hai: `final` class, `private final` fields, constructor, getters (`id()`, `name()`), aur `equals`/`hashCode`/`toString`. Lecture 18 ke POJO ka chhota roop.
+
+**Limit:** record sirf **shallow immutable** hai. Andar mutable cheez ho toh khud copy karni padti hai:
+
+```java
+record Weak(String name, List<String> tags) { }
+
+List<String> tags = new ArrayList<>(List.of("a"));
+Weak w = new Weak("x", tags);
+tags.add("b");                // caller ne badla
+w.tags().add("c");            // getter se badla
+System.out.println(w.tags()); // [a, b, c]   ← immutable nahi tha!
+```
+**Fix (compact constructor + accessor override):**
+```java
+record Person(String name, List<String> tags, Date born) {
+    Person {                                    // compact constructor (parameters likhne nahi padte)
+        tags = List.copyOf(tags);
+        born = new Date(born.getTime());
+    }
+    public Date born() { return new Date(born.getTime()); }   // accessor mein bhi copy
+}
+```
+Ab `Person` par wahi attacks ke baad `tags=[a]`, `born=5000` bacha, aur `tags().add("z")` par `UnsupportedOperationException` (maine chalaya). Record mein bhi wahi rule: **andar aate waqt copy, bahar jaate waqt copy.**
+
+---
+
+## 8. Traps (ek jagah, exact behavior ke saath)
+
+1. **Sirf `private final` = immutable? Nahi.** `final` sirf reference lock karta hai, object ke andar ka data nahi.
+2. **Class `final` nahi** → subclass getter override karke jhooth bol sakti hai.
+3. **`final List` par `add()` chalta hai.** Fix: `List.copyOf`.
+4. **`s.toUpperCase();` ka result save nahi kiya** → `s` wahi rahi. `s = s.toUpperCase();`.
+5. **Mutable `HashMap` key** → entry kho jaati hai (`get` → `null`, `size` phir bhi 1).
+6. **`unmodifiableList(orig)` view hai**, copy nahi.
+7. **`List.copyOf` mein `null`** → `NullPointerException`.
+8. **Getter mein copy bhool gaye** (sirf constructor mein ki) → ek darwaza khula reh gaya.
+9. **Record ko deeply immutable samajhna** → andar `List`/`Date` ho toh compact constructor aur accessor mein copy.
+
+---
+
+## 9. Interview mein aise bolna
+
+**Q1. Immutable class kaise banate hain?**
+> Paanch rules: class `final` karo taaki subclass na ban sake, saare fields `private final`, koi setter nahi, constructor mein mutable fields ki defensive deep copy, aur getters mein bhi mutable fields ki copy (ya unmodifiable version) return karo, asli internal reference nahi.
+
+**Q2. `String` immutable kyun hai?**
+> Teen wajah: String Pool mein literals safely share ho sakte hain (memory bachti hai), immutable hone se multiple threads bina synchronization ke use kar sakte hain, aur security/HashMap key safety (class names, DB URLs, aur cached `hashCode()` ke saath koi tamper nahi kar sakta).
+
+**Q3. `private final List<String> items;` wali class immutable hai?**
+> Nahi. `final` sirf reference ko reassign hone se rokta hai. Agar underlying list constructor ya getter se leak hui, toh caller `add`/`clear` kar sakta hai. `List.copyOf()` ya `Collections.unmodifiableList(new ArrayList<>(items))` use karna chahiye.
+
+**Q4. Kya `record` hamesha deeply immutable hota hai?**
+> Nahi, record shallowly immutable hota hai: class aur fields `final` hote hain aur setters nahi hote. Agar record mein `Date` ya `ArrayList` jaisa mutable field ho, toh compact constructor aur accessor mein defensive copy khud karni padti hai.
+
+**Q5. Mutable object `HashMap` key ban jaye toh kya hoga?**
+> Key ka `hashCode()` badal jaata hai, toh lookup galat bucket mein dhoondta hai aur entry mil nahi paati, jabki woh map mein rehti hai (memory leak aur galat `null` results). Isliye keys immutable honi chahiye.
+
+**Q6. `Collections.unmodifiableList` aur `List.copyOf` mein farak?**
+> `unmodifiableList` original list ka read-only view hai, original badalne par view mein bhi dikhta hai. `List.copyOf` ek alag, immutable copy banata hai, toh baad mein original ke badlav usme nahi aate.
+
+---
+
+## 10. Khud karke dekho (practice)
+
+**Q1.** `Student` immutable class banao: `String name`, `Date dob`, `List<String> subjects`. Phir 3 attacks khud karo (constructor se, getter se, list `add`), pehle **broken** version mein, phir safe mein. Outputs compare karo.
+
+**Q2. Yeh kaunsa rule todta hai?**
+```java
+public class P {
+    private final int[] data;
+    public P(int[] data) { this.data = data; }
+    public int[] getData() { return data; }
+}
+```
+Kitne leak hain? (Hint: 2, aur class `final` bhi nahi.)
+
+**Q3. Output batao:**
+```java
+List<String> a = new ArrayList<>(List.of("X"));
+List<String> v = Collections.unmodifiableList(a);
+List<String> c = List.copyOf(a);
+a.add("Y");
+System.out.println(v + " " + c);
+```
+
+**Q4.** `record Order(int id, List<String> items) { }` ko deeply immutable banao (compact constructor).
+
+**Q5.** `LocalDate` ka ek field rakho toh kya defensive copy chahiye? Kyun ya kyun nahi?
+
+**Q6.** Ek `MutKey` ko `HashMap` ka key bana ke, key badalke, `get` ka result dekho. Phir `String` key ke saath same try karo (badal hi nahi sakte, kyun?).
+
+**Q7.** `e.withName("Rohit")` wala method `Employee` mein likho, aur check karo ki purana `e` badla nahi.
+
+**Q8.** Apne shabdon mein 2 line: `final` aur immutable mein kya farak hai?
+
+---
+
+## ⚡ 1-Page Revision
+
+- **Immutable** = ban ke state kabhi nahi badalti; badlav = naya object (`String`, wrappers, `BigDecimal`, `LocalDate`).
+- **Kyun:** thread-safe (free), caching safe, security, **`HashMap` key** (mutable key badli toh entry kho jaati hai).
+- **5 rules:** (1) class `final`, (2) fields `private final`, (3) koi setter nahi, (4) **constructor** mein defensive copy, (5) **getter** mein defensive copy.
+- **`final` ≠ immutable:** reference lock hota hai, object ke andar ka data nahi (lecture 15).
+- **Attacks aur fix:** subclass → `final` class | constructor leak → copy | getter leak → copy | `list.add` → `List.copyOf` | array → `.clone()`.
+- **Shallow vs deep:** `List.copyOf` sirf list lock karta hai, andar ke mutable elements nahi. Elements bhi immutable banao.
+- **View vs copy:** `unmodifiableList(orig)` = view (orig badle toh dikhta hai), `List.copyOf` = asli copy. `copyOf` mein `null` → NPE.
+- **Record:** `final` class + fields + getters + `equals/hashCode/toString`, par **shallow** immutable. Mutable field ho toh compact constructor + accessor mein copy.
+- **Badlav chahiye:** `withX()` method jo naya object deta hai, ya Builder (lecture 19).
+- **Naye types (`LocalDate`, `Instant`)** use karo, toh copy ki jhanjhat kam.
